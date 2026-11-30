@@ -60,7 +60,7 @@
     "@next/eslint-plugin-next": "^16.4.2",
     "@tailwindcss/postcss": "^4.3.2",
     "@tailwindcss/typography": "^0.5",
-    "@testing-library/jest-dom": "^7",
+    "@testing-library/jest-dom": "^8",
     "@testing-library/react": "^16",
     "@testing-library/user-event": "^14",
     "@types/node": "^26",
