@@ -16,11 +16,11 @@ import FindATime from './FindATime'
 const points = [
   {
     title: 'The knowledge graph we build',
-    body: 'Your ledger, mapped so every number traces to its entry, with workspaces beside the books where your agents add their own structure. At the top of the price range, one data source from another of your systems is modelled from your own schema as a graph of its own.',
+    body: 'Your ledger, mapped so every number traces to its entry, with workspaces beside the books where your agents add their own structure. One other source (a workbook, or numbers from another system) is captured beside the books in the same reporting concepts, and at the top of the price range a further source is modelled from your own schema as a graph of its own.',
   },
   {
-    title: 'Three working workflows',
-    body: 'Variance explanation, a close checklist and a peer benchmark, in your MCP client.',
+    title: 'Working workflows',
+    body: 'Variance explanation and a close checklist, in your MCP client, every number traced to its source.',
   },
   {
     title: 'Your deployment, your keys',
