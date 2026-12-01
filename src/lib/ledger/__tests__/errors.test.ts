@@ -377,3 +377,65 @@ describe('friendlyError — chart edits against closed history', () => {
     ).toBe("element 'coa:6100' appears twice.; a cycle was found.")
   })
 })
+
+/**
+ * How client 2.48+ throws: a `RoboSystemsApiError` whose message is
+ * `<label> failed: <status> <detail>`, the detail as text or as JSON.
+ */
+const apiError = (label: string, status: number, detail: unknown): Error => {
+  const text = typeof detail === 'string' ? detail : JSON.stringify(detail)
+  return Object.assign(new Error(`${label} failed: ${status} ${text}`), {
+    name: 'RoboSystemsApiError',
+    status,
+    detail,
+  })
+}
+
+describe('client 2.48 facade errors', () => {
+  it('shows a string detail without the label and status', () => {
+    const err = apiError(
+      'Create journal entry',
+      409,
+      'Period 2026-03 is closed.'
+    )
+    expect(extractDetail(err.message)).toBe('Period 2026-03 is closed.')
+    expect(friendlyError(err.message).message).not.toMatch(/failed: 409/)
+  })
+
+  it('joins a 422 validation list', () => {
+    const err = apiError('Create journal entry', 422, [
+      { loc: ['body', 'memo'], msg: 'Field required', type: 'missing' },
+      { loc: ['body', 'date'], msg: 'Invalid date', type: 'value_error' },
+    ])
+    expect(extractDetail(err.message)).toBe('Field required; Invalid date')
+    expect(apiErrorMessage(err, 'Fallback.')).toBe(
+      'Field required; Invalid date'
+    )
+  })
+
+  it("takes the message out of a refused close's object detail", () => {
+    const err = apiError('Close period', 409, {
+      message: 'Period has blockers.',
+      blockers: ['sync_stale'],
+    })
+    expect(extractDetail(err.message)).toBe('Period has blockers.')
+    expect(apiErrorMessage(err, 'Fallback.')).toBe('Period has blockers.')
+  })
+
+  it('still maps a known refusal to its own copy', () => {
+    const err = apiError(
+      'Settle change',
+      409,
+      'Event block evt_1 is not a reconciling item.'
+    )
+    expect(friendlyError(err.message).code).toBe('change_already_settled')
+    expect(apiErrorMessage(err, 'Fallback.')).toBe(
+      'That change was already settled. Nothing was done.'
+    )
+  })
+
+  it('uses the fallback for an HTML error page', () => {
+    const err = apiError('Close period', 502, '<html>Bad gateway</html>')
+    expect(apiErrorMessage(err, 'Fallback.')).toBe('Fallback.')
+  })
+})
