@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formatPostDate, getAllPosts, getPostBySlug } from '../blog'
+import { formatPostDate, getAllPosts, getPostBySlug, youtubeId } from '../blog'
 
 // One shared catalog, three posts: an essay with no `site` (robosystems.ai by default) and
 // two roboledger.ai posts out of date order, so the lane filter and the sort both show.
@@ -22,6 +22,7 @@ const catalog = {
       excerpt: 'ledger',
       reading_time_minutes: 7,
       canonical_url: 'https://roboledger.ai/blog/claude-ledger',
+      youtube: 'https://youtu.be/WVa0Zn7eJmc',
       assets: {
         body: 'https://cdn.test/blog/claude-ledger/post.md',
         narration_mp3: 'https://cdn.test/blog/claude-ledger/narration.mp3',
@@ -70,6 +71,7 @@ describe('blog catalog', () => {
       readingTime: '7 min read',
       canonicalUrl: 'https://roboledger.ai/blog/claude-ledger',
       narrationUrl: 'https://cdn.test/blog/claude-ledger/narration.mp3',
+      youtubeId: 'WVa0Zn7eJmc',
     })
   })
 
@@ -109,5 +111,26 @@ describe('formatPostDate', () => {
 
   it('passes an unparseable value through', () => {
     expect(formatPostDate('soon')).toBe('soon')
+  })
+})
+
+describe('youtubeId', () => {
+  it('reads an id from a bare id or any link to the video', () => {
+    for (const value of [
+      'WVa0Zn7eJmc',
+      'https://youtu.be/WVa0Zn7eJmc',
+      'https://www.youtube.com/watch?v=WVa0Zn7eJmc',
+      'https://www.youtube.com/watch?feature=share&v=WVa0Zn7eJmc&t=4',
+      'https://www.youtube.com/embed/WVa0Zn7eJmc',
+    ]) {
+      expect(youtubeId(value)).toBe('WVa0Zn7eJmc')
+    }
+  })
+
+  it('gives nothing for a missing value or a link that is not a video', () => {
+    expect(youtubeId(undefined)).toBeUndefined()
+    expect(youtubeId('')).toBeUndefined()
+    expect(youtubeId('https://example.com/watch?v=WVa0Zn7eJmc')).toBeUndefined()
+    expect(youtubeId('https://www.youtube.com/@robosystems')).toBeUndefined()
   })
 })

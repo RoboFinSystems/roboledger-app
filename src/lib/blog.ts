@@ -25,6 +25,7 @@ export interface BlogPost {
   readingTime?: string
   canonicalUrl?: string
   narrationUrl?: string
+  youtubeId?: string
   content?: string // raw markdown body; only populated by getPostBySlug
 }
 
@@ -40,6 +41,7 @@ interface CatalogEntry {
   keywords?: string[]
   reading_time_minutes?: number
   canonical_url?: string
+  youtube?: string
   assets?: { body?: string; narration_mp3?: string }
 }
 
@@ -59,6 +61,7 @@ function toPost(e: CatalogEntry): BlogPost {
       : undefined,
     canonicalUrl: e.canonical_url,
     narrationUrl: e.assets?.narration_mp3,
+    youtubeId: youtubeId(e.youtube),
   }
 }
 
@@ -126,4 +129,15 @@ export function formatPostDate(
     month: style,
     day: 'numeric',
   }).format(d)
+}
+
+// A post's `youtube` front matter is a video id or any YouTube link to it.
+export function youtubeId(value?: string): string | undefined {
+  if (!value) return undefined
+  const m = value
+    .trim()
+    .match(
+      /^(?:https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)))?([\w-]{11})(?:[?&#].*)?$/
+    )
+  return m?.[1]
 }
