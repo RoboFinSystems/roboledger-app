@@ -7,6 +7,7 @@ const mockGetMapping = vi.fn()
 const mockGetMappingCandidates = vi.fn()
 const mockCreateMappingAssociation = vi.fn()
 const mockDeleteMappingAssociation = vi.fn()
+const mockConfirmMappingAssociation = vi.fn()
 const mockListTaxonomies = vi.fn()
 const mockListElements = vi.fn()
 const mockUpdateTaxonomyBlock = vi.fn()
@@ -24,6 +25,8 @@ vi.mock('@robosystems/core', () => ({
         mockCreateMappingAssociation(...args),
       deleteMappingAssociation: (...args: any[]) =>
         mockDeleteMappingAssociation(...args),
+      confirmMappingAssociation: (...args: any[]) =>
+        mockConfirmMappingAssociation(...args),
       listChartTemplates: vi.fn(async () => []),
       listTaxonomies: (...args: any[]) => mockListTaxonomies(...args),
       listElements: (...args: any[]) => mockListElements(...args),
@@ -299,6 +302,31 @@ describe('mapping confidence', () => {
     expect(
       screen.getByText('Short-term debt').closest('button')
     ).toContainElement(markers[0])
+  })
+
+  it('confirms a flagged match as it stands, and offers it only there', async () => {
+    mockConfirmMappingAssociation.mockResolvedValue({ approved_by: 'usr_1' })
+    render(<ChartOfAccountsContent />)
+    fireEvent.click(await screen.findByText('Show mappings'))
+
+    fireEvent.click(await screen.findByText('Accrued payroll'))
+    expect(screen.queryByText('Confirm this match')).toBeNull()
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    fireEvent.click(await screen.findByText('Short-term debt'))
+    const loads = mockGetMapping.mock.calls.length
+    fireEvent.click(await screen.findByText('Confirm this match'))
+
+    await waitFor(() =>
+      expect(mockConfirmMappingAssociation).toHaveBeenCalledWith('kg_a', {
+        mapping_id: 'map_1',
+        association_id: 'assoc_el_flagged',
+      })
+    )
+    await waitFor(() =>
+      expect(mockGetMapping.mock.calls.length).toBeGreaterThan(loads)
+    )
+    expect(mockCreateMappingAssociation).not.toHaveBeenCalled()
   })
 })
 

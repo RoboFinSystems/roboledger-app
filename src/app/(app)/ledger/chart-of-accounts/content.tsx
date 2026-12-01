@@ -262,6 +262,7 @@ function GaapDropdown({
   currentMapping,
   onSelect,
   onClear,
+  onConfirm,
   onClose,
 }: {
   accountClassification: string
@@ -269,6 +270,8 @@ function GaapDropdown({
   currentMapping: GaapMapping | null
   onSelect: (element: GaapElement) => void
   onClear: () => void
+  /** Confirm a flagged match as it stands; offered only while it needs review. */
+  onConfirm: () => void
   onClose: () => void
 }) {
   const [search, setSearch] = useState('')
@@ -381,7 +384,20 @@ function GaapDropdown({
       </div>
 
       {currentMapping && (
-        <div className="border-t border-gray-200 p-2 dark:border-gray-700">
+        <div className="space-y-1 border-t border-gray-200 p-2 dark:border-gray-700">
+          {needsMappingReview(
+            currentMapping.confidence,
+            currentMapping.approvedBy
+          ) && (
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="flex w-full items-center justify-center gap-1 rounded px-3 py-1.5 text-sm text-green-600 transition-colors hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/20"
+            >
+              <HiCheckCircle className="h-3 w-3" />
+              Confirm this match
+            </button>
+          )}
           <button
             type="button"
             onClick={onClear}
@@ -819,6 +835,33 @@ const ChartOfAccountsContent: FC = function () {
     [currentGraph, selectedMappingId, gaapByElementId, refreshMappingData]
   )
 
+  // Confirm a flagged mapping as it stands: stamps who approved it, changes
+  // nothing on the arc, so it works on an account with closed-month history.
+  const handleConfirmMapping = useCallback(
+    async (accountId: string) => {
+      if (!currentGraph || !selectedMappingId) return
+
+      const existing = gaapByElementId.get(accountId)?.rsGaap
+      if (!existing) return
+
+      setIsSaving(true)
+      try {
+        await clients.ledger.confirmMappingAssociation(currentGraph.graphId, {
+          mapping_id: selectedMappingId,
+          association_id: existing.associationId,
+        })
+        await refreshMappingData()
+        setEditingState(null)
+      } catch (err) {
+        console.error('Failed to confirm mapping:', err)
+        setError(apiErrorMessage(err, 'Failed to confirm mapping.'))
+      } finally {
+        setIsSaving(false)
+      }
+    },
+    [currentGraph, selectedMappingId, gaapByElementId, refreshMappingData]
+  )
+
   // Auto-map handler
   const handleAutoMap = useCallback(async () => {
     if (!currentGraph || !selectedMappingId) return
@@ -1195,6 +1238,7 @@ const ChartOfAccountsContent: FC = function () {
                                 handleSelectGaap(account.id, el)
                               }
                               onClear={() => handleClearMapping(account.id)}
+                              onConfirm={() => handleConfirmMapping(account.id)}
                               onClose={() => setEditingState(null)}
                             />
                           ) : (
