@@ -478,6 +478,19 @@ describe('PeriodClosePanel — blockers name what is holding the close', () => {
     expect(screen.queryByText(/affected/)).not.toBeInTheDocument()
   })
 
+  it('names no single source as the stale one: a bank feed can be it', async () => {
+    mockGetFiscalCalendar.mockResolvedValue({
+      ...CALENDAR,
+      closeableNow: false,
+      blockers: ['sync_stale'],
+    })
+    render(<PeriodClosePanel graphId="kg1" />)
+
+    const message = await screen.findByText(/hasn't synced through/)
+    expect(message.textContent).not.toMatch(/^QuickBooks/)
+    expect(message.textContent).toContain('bank feed')
+  })
+
   it('names the stale-sync override as its checkbox is labelled', async () => {
     mockGetFiscalCalendar.mockResolvedValue({
       ...CALENDAR,

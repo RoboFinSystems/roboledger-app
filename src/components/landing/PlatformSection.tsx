@@ -54,7 +54,11 @@ const JOBS = [
   {
     job: 'Taxonomy',
     does: 'Your chart and its mapping to standard reporting concepts, kept as one taxonomy block.',
-    tools: ['Create Taxonomy Block', 'Auto-Map Elements via AI'],
+    tools: [
+      'Create Taxonomy Block',
+      'Suggest Mapping',
+      'Create Mapping Association',
+    ],
   },
   {
     job: 'Measure',
@@ -77,8 +81,8 @@ const JOBS = [
   },
   {
     job: 'Report',
-    does: 'Statements read live from the books, then freeze into a report you can share.',
-    tools: ['Live Financial Statement', 'Create Report', 'Share Report'],
+    does: 'Statements read live from the books, then freeze into a report; sharing it outside the company is a person’s step, in the app.',
+    tools: ['Live Financial Statement', 'Create Report'],
   },
 ]
 
