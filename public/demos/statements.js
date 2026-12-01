@@ -106,13 +106,13 @@ function setup(ctx) {
   const { $ } = ctx
   ctx.nav('statements')
   return (t) => {
-    pointer(ctx, $('cur'), $('ti'), t, 1.6, 2.3)
+    pointer(ctx, $('cur0'), $('ti'), t, 1.6, 2.3)
     const x = eo(seg(t, 2.3, 2.7))
     $('bs').style.opacity = 1 - x
     $('is').style.opacity = x
     swap($('tb'), t, 2.3, null, null, ['tab on', 'tab'])
     swap($('ti'), t, 2.3, null, null, ['tab', 'tab on'])
-    const made = pointer(ctx, $('cur2'), $('mk'), t, 4.6, 5.3, {
+    const made = pointer(ctx, $('cur1'), $('mk'), t, 4.6, 5.3, {
       from: [-200, 180],
     })
     rise($('rep'), made ? eo(seg(t, 5.4, 5.9)) : 0, 30)
@@ -126,7 +126,7 @@ function setup(ctx) {
     ])
     steps($('st2'), t, [7.8], null, ['badge b-mute', 'badge b-good'])
     // Open the filed report: the statements page gives way to the report's own page
-    const opened = pointer(ctx, $('cur'), $('rep'), t, 8.4, 9.0, {
+    const opened = pointer(ctx, $('cur2'), $('rep'), t, 8.4, 9.0, {
       from: [180, -120],
     })
     const cut = eo(seg(t, 9.1, 9.6))
@@ -140,11 +140,11 @@ function setup(ctx) {
     ctx.nav('reports', 'statements', seg(t, 9.1, 9.6))
     if (t < 9.1) ctx.nav('statements')
     // The actions menu, then the DataBook
-    const menu = pointer(ctx, $('cur2'), $('dots'), t, 10.0, 10.6, {
+    const menu = pointer(ctx, $('cur3'), $('dots'), t, 10.0, 10.6, {
       from: [-220, 160],
     })
     rise($('menu'), menu ? eo(seg(t, 10.7, 11.0)) : 0, -10)
-    const picked = pointer(ctx, $('cur'), $('f3'), t, 11.4, 12.1, {
+    const picked = pointer(ctx, $('cur4'), $('f3'), t, 11.4, 12.1, {
       from: [-120, -140],
     })
     $('f3').className = picked ? 'mi on' : 'mi'
@@ -175,8 +175,13 @@ export default {
   css,
   html:
     appChrome({ active: 'statements', main }) +
-    CURSOR.replace('class="cursor"', 'class="cursor" id="cur"') +
-    CURSOR.replace('class="cursor"', 'class="cursor" id="cur2"'),
+    // One cursor per click: pointer() hides a cursor outside its own window, so a
+    // cursor shared by two clicks is hidden during the earlier one.
+    [0, 1, 2, 3, 4]
+      .map((i) =>
+        CURSOR.replace('class="cursor"', `class="cursor" id="cur${i}"`)
+      )
+      .join(''),
   setup,
   mobile: { width: 720, height: 740, css: PHONE_APP_CSS + phoneCss },
 }
