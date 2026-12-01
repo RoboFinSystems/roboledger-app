@@ -92,6 +92,7 @@ function aged(over: Record<string, any> = {}) {
         entityId: 'ent_parent',
         accounts: [{ elementId: 'el_ar', code: '1100', name: 'A/R' }],
         controlBalanceCents: 110000,
+        pendingCloseCents: 0,
         openItemsCents: 120000,
         differenceCents: 10000,
       },
@@ -120,6 +121,35 @@ describe('ReceivablesPayablesContent', () => {
     expect(await screen.findByText(/Acme, Inc\./)).toBeTruthy()
     expect(screen.getByText(/aged as due on receipt/)).toBeTruthy()
     expect(screen.getByText(/Difference/)).toBeTruthy()
+  })
+
+  it('shows what the close will post, so a tie with a gap reads true', async () => {
+    mockGetAgedBalances.mockResolvedValue(
+      aged({
+        tieOuts: [
+          {
+            entityId: 'ent_parent',
+            accounts: [{ elementId: 'el_ar', code: '1100', name: 'A/R' }],
+            // A payment the close will post: ledger + pending = open items.
+            controlBalanceCents: 100000,
+            pendingCloseCents: -40000,
+            openItemsCents: 60000,
+            differenceCents: 0,
+          },
+        ],
+      })
+    )
+    render(<ReceivablesPayablesContent />)
+
+    expect(await screen.findByText(/Pending close/)).toBeTruthy()
+    expect(screen.getByText(/Ties/)).toBeTruthy()
+  })
+
+  it('says nothing is pending when the close will post nothing', async () => {
+    render(<ReceivablesPayablesContent />)
+
+    await screen.findByText(/Difference/)
+    expect(screen.queryByText(/Pending close/)).toBeNull()
   })
 
   it('switches to payables', async () => {

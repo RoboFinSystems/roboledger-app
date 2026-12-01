@@ -42,13 +42,52 @@ const joinValidationMessages = (items: unknown[]): string | null => {
   return messages.length > 0 ? messages.join('; ') : null
 }
 
+/** The readable text of a FastAPI `detail`, or null when its shape is unknown. */
+const detailText = (detail: unknown): string | null => {
+  if (typeof detail === 'string') return detail
+  // 422 validation errors arrive as a list of {loc, msg, type}.
+  if (Array.isArray(detail)) return joinValidationMessages(detail)
+  // Some routers nest it: `{"detail": "…", "code": "…"}`, or a refused
+  // close: `{"message": "…", "blockers": […]}`.
+  if (typeof detail === 'object' && detail !== null) {
+    const { detail: inner, message } = detail as {
+      detail?: unknown
+      message?: unknown
+    }
+    if (typeof inner === 'string') return inner
+    if (typeof message === 'string') return message
+  }
+  return null
+}
+
 /**
- * Pull FastAPI's `detail` out of the SDK's stringified error envelope.
+ * Client 2.48+ facade errors: `<label> failed: <status> <detail>`, the
+ * detail as text, or as JSON when it is a list or an object.
+ */
+const STATUS_FAILURE = /^[^{[]*? failed: \d{3} /
+
+/**
+ * Pull FastAPI's `detail` out of a facade error message: the client's
+ * `<label> failed: <status> <detail>`, or the older stringified envelope
+ * `<label> failed: {"detail": …}`.
  *
  * Falls back to the original string whenever the shape isn't recognized — a
  * slightly noisy message beats swallowing the only diagnostic we have.
  */
 export const extractDetail = (raw: string): string => {
+  const status = raw.match(STATUS_FAILURE)
+  if (status) {
+    const rest = raw.slice(status[0].length)
+    // The client's text for a body with nothing in it: no reason to show.
+    if (rest === 'empty response') return raw
+    if (!rest.startsWith('{') && !rest.startsWith('[')) return rest
+    try {
+      return detailText(JSON.parse(rest)) ?? raw
+    } catch {
+      return rest
+    }
+  }
+
   const start = firstJsonIndex(raw)
   if (start === -1) return raw
 
@@ -61,22 +100,8 @@ export const extractDetail = (raw: string): string => {
 
   if (typeof parsed === 'string') return parsed
   if (Array.isArray(parsed)) return joinValidationMessages(parsed) ?? raw
-
   if (typeof parsed === 'object' && parsed !== null && 'detail' in parsed) {
-    const detail = (parsed as { detail: unknown }).detail
-    if (typeof detail === 'string') return detail
-    // 422 validation errors arrive as a list of {loc, msg, type}.
-    if (Array.isArray(detail)) return joinValidationMessages(detail) ?? raw
-    // Some routers nest it: `{"detail": {"detail": "…", "code": "…"}}`, or
-    // a refused close: `{"detail": {"message": "…", "blockers": […]}}`.
-    if (typeof detail === 'object' && detail !== null) {
-      const { detail: inner, message } = detail as {
-        detail?: unknown
-        message?: unknown
-      }
-      if (typeof inner === 'string') return inner
-      if (typeof message === 'string') return message
-    }
+    return detailText((parsed as { detail: unknown }).detail) ?? raw
   }
 
   return raw
@@ -280,8 +305,11 @@ export const friendlyError = (raw: string): FriendlyError => {
   return { message: detail }
 }
 
-/** The facade's `<label> failed: <JSON>` message, as opposed to a TypeError's. */
-const FACADE_FAILURE = /^[^{[]+ failed: [{[]/
+/**
+ * A facade's failure message, as opposed to a TypeError's: `<label> failed:
+ * <status> …` from client 2.48+, or the older `<label> failed: <JSON>`.
+ */
+const FACADE_FAILURE = /^[^{[]+ failed: (?:\d{3} |[{[])/
 
 /**
  * User-facing copy for a failed call. An `ApiError` (what core's `unwrapSdk`
@@ -311,7 +339,9 @@ export const apiErrorMessage = (err: unknown, fallback: string): string => {
     ) {
       return friendlyError(detail).message
     }
-  } else if (err instanceof Error && FACADE_FAILURE.test(err.message)) {
+  }
+  // A list or object detail (a 422, a refused close) is read from the message.
+  if (err instanceof Error && FACADE_FAILURE.test(err.message)) {
     const detail = extractDetail(err.message)
     if (detail !== err.message && !detail.trimStart().startsWith('<')) {
       return friendlyError(err.message).message

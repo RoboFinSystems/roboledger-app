@@ -332,8 +332,9 @@ const ReceivablesPayablesContent: FC = function () {
               Each entity&apos;s open items against its{' '}
               {kind === 'receivables' ? 'receivables' : 'payables'} account at
               the date. A difference is a document never settled, or a movement
-              with no document behind it: a write-off, an unlinked payment, an
-              opening balance, or an entry not yet posted.
+              with no document behind it: a write-off, an unlinked payment, or
+              an opening balance. What the next close will post from documents
+              already counted is pending, not a difference.
             </p>
             <div className="mt-2 space-y-2">
               {aged.tieOuts.map((tie) => (
@@ -362,6 +363,12 @@ const ReceivablesPayablesContent: FC = function () {
                       <span>
                         Open items {formatAmount(tie.openItemsCents, 'USD')}
                       </span>
+                      {tie.pendingCloseCents !== 0 && (
+                        <span>
+                          Pending close{' '}
+                          {formatAmount(tie.pendingCloseCents, 'USD')}
+                        </span>
+                      )}
                       {tie.differenceCents === 0 ? (
                         <Badge color="success" icon={HiCheckCircle}>
                           Ties
