@@ -14,4 +14,9 @@ describe('needsMappingReview', () => {
     expect(needsMappingReview(null)).toBe(false)
     expect(needsMappingReview(undefined)).toBe(false)
   })
+
+  it('leaves a flagged mapping alone once a person has confirmed it', () => {
+    expect(needsMappingReview(0.7, 'user_1')).toBe(false)
+    expect(needsMappingReview(0.7, null)).toBe(true)
+  })
 })

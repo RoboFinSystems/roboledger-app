@@ -169,6 +169,7 @@ interface GaapMapping {
   gaapName: string
   gaapQname: string
   confidence: number | null
+  approvedBy: string | null
   associationId: string
   fromElementId: string
   toElementId: string
@@ -710,6 +711,7 @@ const ChartOfAccountsContent: FC = function () {
         gaapName: assoc.toElementName ?? '',
         gaapQname: assoc.toElementQname ?? '',
         confidence: assoc.confidence ?? null,
+        approvedBy: assoc.approvedBy ?? null,
         associationId: assoc.id,
         fromElementId: fromId,
         toElementId: assoc.toElementId,
@@ -1214,7 +1216,8 @@ const ChartOfAccountsContent: FC = function () {
                                         {accountMappings.rsGaap.gaapName}
                                       </span>
                                       {needsMappingReview(
-                                        accountMappings.rsGaap.confidence
+                                        accountMappings.rsGaap.confidence,
+                                        accountMappings.rsGaap.approvedBy
                                       ) && (
                                         <span
                                           title={`Auto-mapped at ${Math.round(

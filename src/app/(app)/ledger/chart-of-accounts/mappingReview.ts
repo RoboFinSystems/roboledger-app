@@ -5,8 +5,13 @@
  */
 export const MAPPING_REVIEW_BELOW = 0.9
 
-/** Whether a mapping is one the auto-map flagged for a person to check. */
+/**
+ * Whether a mapping is one the auto-map flagged for a person to check and no
+ * one has yet: a confirmed mapping carries `approvedBy` (the API's own
+ * "unreviewed" rule is a score with no approver).
+ */
 export const needsMappingReview = (
-  confidence: number | null | undefined
+  confidence: number | null | undefined,
+  approvedBy?: string | null
 ): confidence is number =>
-  confidence != null && confidence < MAPPING_REVIEW_BELOW
+  confidence != null && confidence < MAPPING_REVIEW_BELOW && !approvedBy
