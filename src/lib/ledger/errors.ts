@@ -78,6 +78,8 @@ export const extractDetail = (raw: string): string => {
   const status = raw.match(STATUS_FAILURE)
   if (status) {
     const rest = raw.slice(status[0].length)
+    // The client's text for a body with nothing in it: no reason to show.
+    if (rest === 'empty response') return raw
     if (!rest.startsWith('{') && !rest.startsWith('[')) return rest
     try {
       return detailText(JSON.parse(rest)) ?? raw

@@ -434,6 +434,12 @@ describe('client 2.48 facade errors', () => {
     )
   })
 
+  it('uses the fallback for a refusal with an empty body', () => {
+    const err = apiError('Start sync', 502, {})
+    err.message = 'Start sync failed: 502 empty response'
+    expect(apiErrorMessage(err, 'Fallback.')).toBe('Fallback.')
+  })
+
   it('uses the fallback for an HTML error page', () => {
     const err = apiError('Close period', 502, '<html>Bad gateway</html>')
     expect(apiErrorMessage(err, 'Fallback.')).toBe('Fallback.')
