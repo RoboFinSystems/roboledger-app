@@ -130,8 +130,9 @@ describe('ReceivablesPayablesContent', () => {
           {
             entityId: 'ent_parent',
             accounts: [{ elementId: 'el_ar', code: '1100', name: 'A/R' }],
+            // A payment the close will post: ledger + pending = open items.
             controlBalanceCents: 100000,
-            pendingCloseCents: 40000,
+            pendingCloseCents: -40000,
             openItemsCents: 60000,
             differenceCents: 0,
           },
