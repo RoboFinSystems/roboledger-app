@@ -121,6 +121,10 @@ const ACCESS: {
     name: 'Graph backup',
     line: 'The whole graph, backed up nightly, downloads as a LadybugDB file to open in G.V() or query from Python',
     formats: ['LadybugDB (.lbdb)'],
+    link: {
+      label: 'Open one in G.V()',
+      href: 'https://gdotv.com',
+    },
   },
 ]
 
