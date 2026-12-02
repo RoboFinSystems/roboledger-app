@@ -1,6 +1,6 @@
 import { GraphGalaxies, GraphOrb } from '@robosystems/core/graph-stage'
 
-// Three steps from QuickBooks to a ledger your AI can read: connect, ask, approve. A group
+// Three steps from QuickBooks to a ledger your AI can read: connect, close, ask. A group
 // is optional at each step. Only the group parent's QuickBooks company connects (gtm/plan.md
 // §5): the other companies come in through a bank feed, an opening balance sheet, the API
 // or a file. The spotlights below carry the detail, so this stays short.
@@ -15,18 +15,18 @@ const steps = [
   },
   {
     number: '02',
-    title: 'Ask, share, plan',
-    description:
-      'Ask why a number moved and open it down to the account register. Send the board a statement that ties, and roll a plan forward from your actuals.',
-    tags: ['Live Statements', 'Explorer', 'Plan'],
-    color: 'purple',
-  },
-  {
-    number: '03',
     title: 'Approve the close',
     description:
       'Bank lines arrive with a suggested account, schedules draft their entries, and the close waits on the reconciliations you choose. For a group, your AI then drafts the consolidating entries and the group close posts them.',
     tags: ['Inbox', 'Reconciliations', 'Group close'],
+    color: 'purple',
+  },
+  {
+    number: '03',
+    title: 'Ask, share, plan',
+    description:
+      'Ask why a number moved and open it down to the account register. Send the board a statement that ties, and roll a plan forward from your actuals.',
+    tags: ['Live Statements', 'Explorer', 'Plan'],
     color: 'pink',
   },
 ]

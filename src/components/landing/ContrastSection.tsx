@@ -49,7 +49,7 @@ export default function ContrastSection() {
                 d="M13 10V3L4 14h7v7l9-11h-7z"
               />
             </svg>
-            Every entry checked before a period closes
+            Read live from the books, down to the entry behind every number
           </div>
         </div>
       </div>
