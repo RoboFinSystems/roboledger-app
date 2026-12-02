@@ -111,7 +111,7 @@ const ACCESS: {
   },
   {
     name: 'AI Operators',
-    line: 'The AI behind the AI Console and the background work, Claude through AWS Bedrock, paid in credits. MCP and the API use none',
+    line: 'Claude behind the AI Console and the background work, paid in credits. MCP and the API use none',
   },
   {
     name: 'API',
