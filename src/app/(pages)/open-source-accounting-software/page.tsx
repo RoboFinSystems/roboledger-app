@@ -120,12 +120,12 @@ export default function OpenSourceAccountingSoftwarePage() {
             <CardGrid items={books} />
           </Section>
 
-          <Section title="Where it fits among open source accounting tools">
+          <Section title="Open source bookkeeping software, suites, and where RoboLedger fits">
             <p>
-              Most open-source accounting software comes in one of two shapes: a
-              bookkeeping app for one company&apos;s books, or a business suite
-              where accounting is one module beside invoicing, inventory and
-              payroll.
+              Most open source accounting and bookkeeping software comes in one
+              of two shapes: a bookkeeping app for one company&apos;s books, or
+              a business suite where accounting is one module beside invoicing,
+              inventory and payroll.
             </p>
             <p>
               RoboLedger is made for the AI that reads the books and the people
