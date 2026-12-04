@@ -24,7 +24,7 @@ export function proxy(request: NextRequest) {
   const isDevelopment = process.env.NODE_ENV === 'development'
 
   // CloudFront CDN serving the blog's audio narration and images (published by
-  // robosystems-content-machine alongside the post body). Named because two directives
+  // the content pipeline alongside the post body). Named because two directives
   // need it; robosystems-app's proxy.ts carries the same constant for the same reason.
   const BLOG_ASSETS = 'https://assets.robosystems.ai'
 
