@@ -1,4 +1,5 @@
 import { GraphOrb } from '@robosystems/core/graph-stage'
+import Link from 'next/link'
 import { GITHUB_URL, HARBINGER_URL } from './constants'
 
 const points = [
@@ -50,7 +51,14 @@ export default function OpenSourceStrip() {
             Open by default
           </h2>
           <p className="mx-auto max-w-2xl text-sm text-gray-400 sm:text-base">
-            RoboLedger is open source and built so you're never trapped.
+            RoboLedger is{' '}
+            <Link
+              href="/open-source-accounting-software"
+              className="text-primary-400 hover:text-primary-300 font-medium"
+            >
+              open source accounting software
+            </Link>
+            , built so you're never trapped.
           </p>
         </div>
 

@@ -71,7 +71,7 @@ export const PRODUCT_PAGES: ProductPage[] = [
     ogSubtitle:
       'A general ledger your AI reads, on code and data you keep, whatever happens to any vendor, including us.',
     docsPath: '/docs/your-books-and-your-data',
-    updated: '2026-11-21',
+    updated: '2026-12-03',
   },
 ]
 
