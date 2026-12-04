@@ -1,4 +1,4 @@
-// Blog catalog access. Posts are authored and published by robosystems-content-machine to
+// Blog catalog access. Posts are authored and published by the content pipeline to
 // s3://robosystems-content/blog/ and served via the CloudFront CDN: one blog/index.json
 // catalog plus a post.md (and optional narration mp3) per post. The catalog is shared with
 // robosystems-app; each app keeps the posts whose `site` matches its lane, so a post moves
