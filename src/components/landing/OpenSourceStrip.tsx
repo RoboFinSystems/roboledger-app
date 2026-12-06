@@ -1,4 +1,4 @@
-import { GraphOrb } from '@robosystems/core/graph-stage'
+import { Dust, GraphOrb } from '@robosystems/core/graph-stage'
 import Link from 'next/link'
 import { GITHUB_URL, HARBINGER_URL } from './constants'
 
@@ -44,6 +44,7 @@ const points = [
 export default function OpenSourceStrip() {
   return (
     <section className="relative bg-zinc-950 py-16 sm:py-20">
+      <Dust />
       <GraphOrb side="left" count={1} />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">

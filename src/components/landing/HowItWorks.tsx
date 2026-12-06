@@ -1,4 +1,4 @@
-import { GraphGalaxies, GraphOrb } from '@robosystems/core/graph-stage'
+import { Dust, GraphGalaxies, GraphOrb } from '@robosystems/core/graph-stage'
 
 // Three steps from QuickBooks to a ledger your AI can read: connect, close, ask. A group
 // is optional at each step. Only the group parent's QuickBooks company connects (gtm/plan.md
@@ -49,6 +49,7 @@ const colorClasses: Record<string, { number: string; tag: string }> = {
 export default function HowItWorks() {
   return (
     <section id="how-it-works" className="relative bg-black py-16 sm:py-24">
+      <Dust />
       <GraphOrb side="left" count={2} />
       <GraphGalaxies count={2} keepClear="left" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

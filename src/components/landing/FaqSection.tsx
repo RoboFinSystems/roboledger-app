@@ -1,3 +1,4 @@
+import { Dust } from '@robosystems/core/graph-stage'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import {
@@ -187,6 +188,7 @@ const faqs: { q: string; a: ReactNode }[] = [
 export default function FaqSection() {
   return (
     <section id="faq" className="relative bg-zinc-950 py-16 sm:py-24">
+      <Dust />
       <div className="relative mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center">
           <h2 className="font-heading mb-4 text-3xl font-bold text-white sm:text-4xl">

@@ -1,4 +1,4 @@
-import { GraphOrb } from '@robosystems/core/graph-stage'
+import { Dust, GraphOrb } from '@robosystems/core/graph-stage'
 import { BOOK_PATH, HARBINGER_URL } from './constants'
 import FindATime from './FindATime'
 
@@ -46,6 +46,7 @@ export default function HarbingerSection() {
       id="harbinger"
       className="relative overflow-hidden bg-black py-16 sm:py-24"
     >
+      <Dust />
       <GraphOrb side="right" count={1} />
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-gray-800 bg-linear-to-br from-zinc-900 to-black p-8 sm:p-12">

@@ -1,4 +1,4 @@
-import { GridFloor } from '@robosystems/core/graph-stage'
+import { Dust, GridFloor } from '@robosystems/core/graph-stage'
 import Link from 'next/link'
 import {
   BOOK_PATH,
@@ -12,6 +12,7 @@ import FindATime from './FindATime'
 export default function FinalCTA() {
   return (
     <section className="relative overflow-hidden bg-black pt-24 pb-48">
+      <Dust />
       {/* The brand film's floor: a ledger grid running to the horizon. */}
       <GridFloor />
       <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
