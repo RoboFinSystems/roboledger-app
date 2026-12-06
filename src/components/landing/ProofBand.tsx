@@ -1,3 +1,5 @@
+import { Dust } from '@robosystems/core/graph-stage'
+
 // The first band under the hero: the trust line that lets a stranger start with no risk,
 // then the group (gtm/plan.md §1), then the lineage that makes a figure checkable. Each
 // line is true at HEAD and can be shown on the Driftline demo; the close is further down
@@ -23,7 +25,8 @@ const stats = [
 export default function ProofBand() {
   return (
     <section className="relative border-y border-gray-800/80 bg-zinc-950">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+      <Dust />
+      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-3">
           {stats.map((s) => (
             <div key={s.stat} className="text-center sm:text-left">
