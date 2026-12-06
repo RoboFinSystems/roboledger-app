@@ -67,7 +67,7 @@ export default function HarbingerSection() {
                 agent workflows, in two to three weeks, at a fixed fee.
                 It&apos;s for the person who owns the numbers (a CFO, a
                 controller or an owner) and the person who wires AI to them.
-                Built by an ex-Workiva principal financial knowledge engineer
+                Built by a former Workiva principal financial knowledge engineer
                 and inactive CPA.
               </p>
               <p className="mb-4 text-sm leading-relaxed text-gray-400">
