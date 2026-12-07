@@ -229,7 +229,7 @@ const RuleRow: FC<RuleRowProps> = ({ rule, severity }) => {
                 <span
                   key={v.variableName}
                   className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-                  title={v.variableQname}
+                  title={v.variableQname ?? undefined}
                 >
                   ${v.variableName}
                   <span className="text-gray-400"> → </span>

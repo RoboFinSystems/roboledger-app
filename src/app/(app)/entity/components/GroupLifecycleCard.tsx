@@ -464,7 +464,7 @@ const GroupLifecycleCard: FC<GroupLifecycleCardProps> = ({
             Deconsolidation recorded as a draft for {formatPeriod(left.period)}.
           </p>
           <p className="text-gray-600 dark:text-gray-300">
-            {left.derecognized.length > 0
+            {left.derecognized && left.derecognized.length > 0
               ? `Taken off: ${left.derecognized
                   .map(
                     (d) =>

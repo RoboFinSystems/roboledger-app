@@ -28,7 +28,7 @@ export const formatCurrencyDollars = (value: number): string => {
 /**
  * Format a date string as a readable date.
  */
-export const formatDate = (dateString: string | null): string => {
+export const formatDate = (dateString: string | null | undefined): string => {
   if (!dateString) return 'N/A'
   const date = new Date(dateString + 'T00:00:00')
   return date.toLocaleDateString('en-US', {

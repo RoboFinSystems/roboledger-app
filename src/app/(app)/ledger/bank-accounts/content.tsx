@@ -147,24 +147,25 @@ const BankAccountsContent: FC = function () {
 
   const handleMoved = (result: MoveResult) => {
     setMoving(null)
+    const repointed = result.events_repointed ?? 0
+    const unclassified = result.events_unclassified ?? 0
+    const crossEntity = result.pairs_across_entities ?? 0
     const parts = [
       result.account_created
         ? 'Account created in the entity’s chart'
         : 'Account linked',
     ]
-    if (result.events_repointed > 0) {
+    if (repointed > 0) {
       parts.push(
-        `${result.events_repointed} inbox ${result.events_repointed === 1 ? 'line' : 'lines'} moved`
+        `${repointed} inbox ${repointed === 1 ? 'line' : 'lines'} moved`
       )
     }
-    if (result.events_unclassified > 0) {
-      parts.push(
-        `${result.events_unclassified} returned to the inbox to classify`
-      )
+    if (unclassified > 0) {
+      parts.push(`${unclassified} returned to the inbox to classify`)
     }
-    if (result.pairs_across_entities > 0) {
+    if (crossEntity > 0) {
       parts.push(
-        `${result.pairs_across_entities} ${result.pairs_across_entities === 1 ? 'transfer now crosses' : 'transfers now cross'} two entities`
+        `${crossEntity} ${crossEntity === 1 ? 'transfer now crosses' : 'transfers now cross'} two entities`
       )
     }
     showSuccess(parts.join(' · '))

@@ -143,7 +143,7 @@ export function scheduleFactsFallback(envelope: {
   facts: ReadonlyArray<{
     periodEnd: string
     periodType: string
-    value: number
+    value: number | null
   }>
 }): ScheduleFactsFallback | null {
   const months = new Set<string>()
@@ -151,7 +151,7 @@ export function scheduleFactsFallback(envelope: {
   for (const fact of envelope.facts) {
     if (!fact.periodEnd) continue
     months.add(fact.periodEnd.slice(0, 7))
-    if (fact.periodType === 'duration') {
+    if (fact.periodType === 'duration' && fact.value !== null) {
       const cents = Math.round(fact.value * 100)
       amounts.set(cents, (amounts.get(cents) ?? 0) + 1)
     }

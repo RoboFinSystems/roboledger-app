@@ -551,18 +551,18 @@ const LiveStatementsContent: FC = function () {
               )}
               {statement.fact_count} concept
               {statement.fact_count === 1 ? '' : 's'}
-              {statement.unmapped_count > 0 &&
+              {!!statement.unmapped_count &&
                 ` • ${statement.unmapped_count} unmapped CoA element${
                   statement.unmapped_count === 1 ? '' : 's'
                 } not included`}
               {statement.truncated &&
                 ' • results truncated — narrow the period'}
               {statement.dimension &&
-                statement.dimension.columns.length > 0 &&
+                (statement.dimension.columns?.length ?? 0) > 0 &&
                 (statement.dimension.ties_out
                   ? ` • by ${statement.dimension.type}: every row's members plus Unallocated equal its Total`
-                  : ` • by ${statement.dimension.type}: ${statement.dimension.differences.length} row${
-                      statement.dimension.differences.length === 1 ? '' : 's'
+                  : ` • by ${statement.dimension.type}: ${statement.dimension.differences?.length ?? 0} row${
+                      statement.dimension.differences?.length === 1 ? '' : 's'
                     } do not tie to the Total`)}
               {grouped &&
                 statement.combined_entity_ids &&
