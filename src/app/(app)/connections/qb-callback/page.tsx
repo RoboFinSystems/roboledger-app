@@ -65,7 +65,7 @@ export default function QuickBooksCallbackPage() {
         const realmId = searchParams.get('realmId')
         const state = searchParams.get('state')
 
-        if (!code || !realmId) {
+        if (!code || !realmId || !state) {
           setError(
             'This QuickBooks callback link has no authorization code — it was probably already used or opened directly. Start the connection again from Connections.'
           )

@@ -250,7 +250,7 @@ function buildRollForward(envelope: EnvelopeBlock): RollForwardModel {
   const rows: RollForwardRow[] = []
   for (const period of periods) {
     const ending = balanceByEnd.get(period.periodEnd)
-    if (ending === undefined) continue
+    if (ending == null) continue
     const beginning = precedingBalance(balances, period.periodEnd)
     const movement = loanTerms
       ? period.periodType === 'duration'

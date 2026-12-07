@@ -294,7 +294,12 @@ const ReportViewerContent: FC = function () {
           target
         )
         setPkg((prev) =>
-          prev ? { ...prev, filingStatus: updated.filing_status } : prev
+          prev
+            ? {
+                ...prev,
+                filingStatus: updated.filing_status ?? prev.filingStatus,
+              }
+            : prev
         )
       } catch (err) {
         console.error('Filing status change failed:', err)
@@ -318,7 +323,7 @@ const ReportViewerContent: FC = function () {
         prev
           ? {
               ...prev,
-              filingStatus: updated.filing_status,
+              filingStatus: updated.filing_status ?? prev.filingStatus,
               filedAt: updated.filed_at ?? prev.filedAt,
               filedBy: updated.filed_by ?? prev.filedBy,
             }
