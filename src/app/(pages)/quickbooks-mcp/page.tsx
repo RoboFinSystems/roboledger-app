@@ -37,7 +37,7 @@ const clients: { name: string; how: ReactNode; code?: string }[] = [
   },
   {
     name: 'ChatGPT',
-    how: 'Turn on developer mode, then Settings → Connectors → Create, and paste the address.',
+    how: 'Open Plugins, then Add → Create custom MCP server. Paste the address, leave Authentication on OAuth and choose Create as a plugin. If the menu item is missing, turn on developer mode in settings.',
   },
   {
     name: 'Cursor, VS Code and other MCP clients',
@@ -194,7 +194,7 @@ export default function QuickBooksMcpPage() {
               <li>
                 Only the group parent&apos;s QuickBooks company connects; the
                 other companies come in through a bank feed, an opening balance
-                sheet or a file.
+                sheet or the API.
               </li>
               <li>Books kept in US dollars.</li>
               <li>

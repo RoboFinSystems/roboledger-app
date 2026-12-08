@@ -43,7 +43,7 @@ const spotlights: Spotlight[] = [
     description:
       'Every QuickBooks transaction and bank line lands as a typed business event: captured, classified, then committed. Bank lines arrive with a suggested account and where it came from; you set the rules, and nothing posts without a decision.',
     bullets: [
-      "Suggestions from the counterparty's learned default, the bank's category or AI, each labelled, and the learned ones approved in bulk",
+      "Suggestions from an open bill or invoice the line pays, the counterparty's learned default or the bank's category, each labelled, and the learned ones approved in bulk",
       'Posting Rules: a rule your AI proposes books nothing until a person approves it',
       'Settle a bill from the line it paid, and see receivables and payables aged by days past due',
     ],
