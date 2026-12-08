@@ -37,7 +37,7 @@ const clients: { name: string; how: ReactNode; code?: string }[] = [
   },
   {
     name: 'ChatGPT',
-    how: 'Open Plugins, then Add → Create custom MCP server. Paste the address, leave Authentication on OAuth and choose Create as a plugin. If the menu item is missing, turn on developer mode in settings.',
+    how: 'Open Plugins, then Add → Create custom MCP server, paste the address and choose Create as a plugin.',
   },
   {
     name: 'Cursor, VS Code and other MCP clients',

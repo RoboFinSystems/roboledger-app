@@ -127,10 +127,9 @@ const faqs: { q: string; a: ReactNode }[] = [
       <>
         Yes. Each set of books gets its own isolated graph (a group keeps its
         companies together in one, and consolidates them), and you switch
-        between them from one account. An organization starts with room for one
-        graph, and you can ask for more when you create the next. In your AI
-        chat, add the RoboLedger connector once per graph and ask across all of
-        them.
+        between them from one account. Your account starts with one graph; ask
+        for more as you add companies. In your AI chat, add the RoboLedger
+        connector once per graph and ask across all of them.
       </>
     ),
   },
