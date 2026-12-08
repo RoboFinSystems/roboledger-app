@@ -2,8 +2,8 @@ import { Dust, GraphGalaxies, GraphOrb } from '@robosystems/core/graph-stage'
 
 // Three steps from QuickBooks to a ledger your AI can read: connect, close, ask. A group
 // is optional at each step. Only the group parent's QuickBooks company connects (gtm/plan.md
-// §5): the other companies come in through a bank feed, an opening balance sheet, the API
-// or a file. The spotlights below carry the detail, so this stays short.
+// §5): the other companies come in through a bank feed, an opening balance sheet or the
+// API. The spotlights below carry the detail, so this stays short.
 const steps = [
   {
     number: '01',

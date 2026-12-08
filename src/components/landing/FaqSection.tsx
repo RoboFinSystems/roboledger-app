@@ -51,9 +51,9 @@ const faqs: { q: string; a: ReactNode }[] = [
           QuickBooks
         </a>{' '}
         chart of accounts and transactions. The other companies start from their
-        opening balance sheet and come in through a bank feed, the API or a
-        file. Reading, analysis, and planning write nothing back; approved
-        entries go back to QuickBooks only when you post them.
+        opening balance sheet and come in through a bank feed or the API.
+        Reading, analysis, and planning write nothing back; approved entries go
+        back to QuickBooks only when you post them.
       </>
     ),
   },
@@ -127,7 +127,8 @@ const faqs: { q: string; a: ReactNode }[] = [
       <>
         Yes. Each set of books gets its own isolated graph (a group keeps its
         companies together in one, and consolidates them), and you switch
-        between them from one account. In your AI chat, add the RoboLedger
+        between them from one account. Your account starts with one graph; ask
+        for more as you add companies. In your AI chat, add the RoboLedger
         connector once per graph and ask across all of them.
       </>
     ),

@@ -77,7 +77,7 @@ export default function HarbingerSection() {
               </p>
               <p className="mb-6 text-sm leading-relaxed text-gray-400">
                 QuickBooks connects directly; any other ledger comes in through
-                the API or a file.
+                the API.
               </p>
               {/* A plain <a>: /book redirects to the scheduler on another site. */}
               <a
