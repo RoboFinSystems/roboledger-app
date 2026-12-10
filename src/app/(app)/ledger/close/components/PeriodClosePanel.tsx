@@ -81,6 +81,8 @@ const BLOCKER_MESSAGES: Record<string, string> = {
     'Bank lines arrived after an earlier month closed and were held out of it. Reopen the month they are dated in to bring them back to the Inbox, or close over them knowingly.',
   unreconciled_accounts:
     'A reconciliation this close waits on does not tie for the period, or has not been run for it. Open Reconciliations to see what is different, clear it, and run them again.',
+  schedule_mismatches:
+    "An account a schedule carries a balance on (a prepaid, accumulated depreciation, an asset's cost, a loan) holds a different amount at the month end than its schedules say. Open Reconciliations to see both sides, then post a correcting entry or correct the schedule. A balance from before the schedules existed needs a schedule of its own, or a schedule reconciliation the close waits on.",
   unmapped_accounts:
     'An account with postings has no mapping to a reporting concept, so its balances are in no statement. Open Chart of Accounts, map each account named below, then close. Nothing closes over this.',
   entity_open:
