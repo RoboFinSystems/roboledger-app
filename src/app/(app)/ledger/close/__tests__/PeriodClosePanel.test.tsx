@@ -572,6 +572,22 @@ describe('PeriodClosePanel — close overrides', () => {
     )
   })
 
+  it('says what a schedule difference is instead of printing its code', async () => {
+    mockGetFiscalCalendar.mockResolvedValue({
+      ...CALENDAR,
+      closeableNow: false,
+      blockers: ['schedule_mismatches'],
+    })
+    render(<PeriodClosePanel graphId="kg1" />)
+
+    expect(
+      await screen.findByText(/holds a different amount at the month end/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText('schedule_mismatches')).not.toBeInTheDocument()
+    const button = (await screen.findByText('Close Period')).closest('button')!
+    expect(button).toBeDisabled()
+  })
+
   it('names what is unreconciled and lets the close go ahead without it', async () => {
     mockGetFiscalCalendar.mockResolvedValue({
       ...CALENDAR,
