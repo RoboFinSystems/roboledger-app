@@ -17,7 +17,10 @@ import { dollars, toCsv } from '@/lib/ledger/csv'
 import { formatDate, formatDollars } from '@/lib/ledger/formatters'
 import { monthToDate, registerHref } from '@/lib/ledger/register'
 import { type SortColumn, useTableSort } from '@/lib/useTableSort'
-import type { LedgerDimension } from '@robosystems/client/clients'
+import type {
+  LedgerDimension,
+  LedgerMappedTrialBalance,
+} from '@robosystems/client/clients'
 import {
   clients,
   EmptyState,
@@ -79,8 +82,39 @@ export interface TrialBalanceRowWithGraph {
   totalDebits: number
   totalCredits: number
   netBalance: number
+  /** US-GAAP view only: the concept this row is a breakdown of. Its accounts
+   *  are already in that concept's row, so a total leaves the row out. */
+  partOf?: string | null
   _graphId: string
   _graphName: string
+}
+
+type MappedRow = LedgerMappedTrialBalance['rows'][number] & {
+  partOf?: string | null
+}
+
+interface TrialBalanceTotals {
+  debits: number
+  credits: number
+}
+
+/** Debits and credits with each account counted once: a breakdown row repeats
+ *  accounts its concept's row already holds. */
+export function countedTotals(
+  rows: readonly TrialBalanceRowWithGraph[]
+): TrialBalanceTotals {
+  let debits = 0
+  let credits = 0
+  for (const row of rows) {
+    if (row.partOf) continue
+    debits += row.totalDebits
+    credits += row.totalCredits
+  }
+  return { debits, credits }
+}
+
+function shortQname(qname: string): string {
+  return qname.includes(':') ? (qname.split(':').pop() ?? qname) : qname
 }
 
 /** The trial balance on screen as CSV: one row per account, then the
@@ -89,8 +123,9 @@ export function trialBalanceCsv(
   rows: readonly TrialBalanceRowWithGraph[],
   view: ViewMode
 ): string {
-  const debits = rows.reduce((sum, row) => sum + row.totalDebits, 0)
-  const credits = rows.reduce((sum, row) => sum + row.totalCredits, 0)
+  const { debits, credits } = countedTotals(rows)
+  // The breakdown column says which rows the total leaves out.
+  const partOf = view === 'coa' ? [] : ['Part of']
   return toCsv([
     [
       view === 'coa' ? 'Code' : 'Concept',
@@ -99,6 +134,7 @@ export function trialBalanceCsv(
       'Debits',
       'Credits',
       'Net balance',
+      ...partOf,
     ],
     ...rows.map((row) => [
       row.accountCode,
@@ -107,6 +143,7 @@ export function trialBalanceCsv(
       dollars(row.totalDebits),
       dollars(row.totalCredits),
       dollars(row.netBalance),
+      ...partOf.map(() => (row.partOf ? shortQname(row.partOf) : '')),
     ]),
     [
       '',
@@ -115,6 +152,7 @@ export function trialBalanceCsv(
       dollars(debits),
       dollars(credits),
       dollars(debits - credits),
+      ...partOf.map(() => ''),
     ],
   ])
 }
@@ -412,13 +450,13 @@ const TrialBalanceContent: FC = function () {
 
           if (seq !== loadSeq.current) return // superseded by a newer load
 
-          const rows = mapped?.rows ?? []
+          // `partOf` arrives with the client release that asks for it; an
+          // older client leaves it undefined and every row counts, as before.
+          const rows: MappedRow[] = mapped?.rows ?? []
           for (const row of rows) {
             // Strip the namespace prefix from the qname for display
             // (e.g., "us-gaap:RetainedEarnings" → "RetainedEarnings")
-            const shortCode = row.qname.includes(':')
-              ? (row.qname.split(':').pop() ?? row.qname)
-              : row.qname
+            const shortCode = shortQname(row.qname)
             allRows.push({
               accountId: row.reportingElementId,
               accountCode: shortCode,
@@ -428,6 +466,7 @@ const TrialBalanceContent: FC = function () {
               totalDebits: row.totalDebits,
               totalCredits: row.totalCredits,
               netBalance: row.netBalance,
+              partOf: row.partOf ?? null,
               _graphId: currentGraph.graphId,
               _graphName: currentGraph.graphName,
             })
@@ -479,19 +518,15 @@ const TrialBalanceContent: FC = function () {
   const tableSort = useTableSort(filteredData, SORT_COLUMNS)
 
   const totals = useMemo(() => {
-    const totalDebits = filteredData.reduce(
-      (sum, row) => sum + row.totalDebits,
-      0
-    )
-    const totalCredits = filteredData.reduce(
-      (sum, row) => sum + row.totalCredits,
-      0
-    )
-    const allDebits = data.reduce((sum, row) => sum + row.totalDebits, 0)
-    const allCredits = data.reduce((sum, row) => sum + row.totalCredits, 0)
-    const isBalanced = Math.abs(allDebits - allCredits) < 0.01
+    const shown = countedTotals(filteredData)
+    const all = countedTotals(data)
+    const isBalanced = Math.abs(all.debits - all.credits) < 0.01
 
-    return { totalDebits, totalCredits, isBalanced }
+    return {
+      totalDebits: shown.debits,
+      totalCredits: shown.credits,
+      isBalanced,
+    }
   }, [filteredData, data])
 
   // Group by classification for summary
@@ -508,6 +543,7 @@ const TrialBalanceContent: FC = function () {
     }
 
     filteredData.forEach((row) => {
+      if (row.partOf) return
       if (row.classification && summary[row.classification]) {
         summary[row.classification].debits += row.totalDebits
         summary[row.classification].credits += row.totalCredits
@@ -749,6 +785,11 @@ const TrialBalanceContent: FC = function () {
                         </Link>
                       ) : (
                         row.accountName
+                      )}
+                      {row.partOf && (
+                        <span className="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">
+                          part of {shortQname(row.partOf)}
+                        </span>
                       )}
                     </TableCell>
                     <TableCell>
