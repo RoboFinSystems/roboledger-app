@@ -17,10 +17,7 @@ import { dollars, toCsv } from '@/lib/ledger/csv'
 import { formatDate, formatDollars } from '@/lib/ledger/formatters'
 import { monthToDate, registerHref } from '@/lib/ledger/register'
 import { type SortColumn, useTableSort } from '@/lib/useTableSort'
-import type {
-  LedgerDimension,
-  LedgerMappedTrialBalance,
-} from '@robosystems/client/clients'
+import type { LedgerDimension } from '@robosystems/client/clients'
 import {
   clients,
   EmptyState,
@@ -87,10 +84,6 @@ export interface TrialBalanceRowWithGraph {
   partOf?: string | null
   _graphId: string
   _graphName: string
-}
-
-type MappedRow = LedgerMappedTrialBalance['rows'][number] & {
-  partOf?: string | null
 }
 
 interface TrialBalanceTotals {
@@ -450,9 +443,7 @@ const TrialBalanceContent: FC = function () {
 
           if (seq !== loadSeq.current) return // superseded by a newer load
 
-          // `partOf` arrives with the client release that asks for it; an
-          // older client leaves it undefined and every row counts, as before.
-          const rows: MappedRow[] = mapped?.rows ?? []
+          const rows = mapped?.rows ?? []
           for (const row of rows) {
             // Strip the namespace prefix from the qname for display
             // (e.g., "us-gaap:RetainedEarnings" → "RetainedEarnings")
@@ -466,7 +457,7 @@ const TrialBalanceContent: FC = function () {
               totalDebits: row.totalDebits,
               totalCredits: row.totalCredits,
               netBalance: row.netBalance,
-              partOf: row.partOf ?? null,
+              partOf: row.partOf,
               _graphId: currentGraph.graphId,
               _graphName: currentGraph.graphName,
             })
