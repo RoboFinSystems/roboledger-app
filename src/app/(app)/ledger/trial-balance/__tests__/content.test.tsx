@@ -368,7 +368,97 @@ describe('TrialBalanceContent', () => {
   })
 })
 
+describe('a breakdown row in the US-GAAP view', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setGraph('kg_a')
+    mockListMappings.mockResolvedValue([{ id: 'map_a', isActive: true }])
+    mockGetTrialBalance.mockResolvedValue(coaRows())
+    mockGetDimensions.mockResolvedValue({ types: [], dimensions: [] })
+    mockGetMappedTrialBalance.mockResolvedValue({
+      mappingId: 'map_a',
+      totalDebits: 500,
+      totalCredits: 500,
+      rows: [
+        {
+          reportingElementId: 'el_cash',
+          qname: 'us-gaap:Cash',
+          reportingName: 'Cash',
+          trait: 'asset',
+          totalDebits: 500,
+          totalCredits: 0,
+          netBalance: 500,
+          partOf: null,
+        },
+        {
+          reportingElementId: 'el_product',
+          qname: 'rs-gaap:ProductRevenue',
+          reportingName: 'Product Revenue',
+          trait: 'revenue',
+          totalDebits: 0,
+          totalCredits: 300,
+          netBalance: -300,
+          partOf: 'us-gaap:Revenues',
+        },
+        {
+          reportingElementId: 'el_revenue',
+          qname: 'us-gaap:Revenues',
+          reportingName: 'Revenues',
+          trait: 'revenue',
+          totalDebits: 0,
+          totalCredits: 500,
+          netBalance: -500,
+          partOf: null,
+        },
+      ],
+    })
+  })
+
+  it('is named as a part and left out of the totals', async () => {
+    render(<TrialBalanceContent />)
+    await waitFor(() => expect(mockGetTrialBalance).toHaveBeenCalled())
+    fireEvent.click(screen.getByRole('button', { name: 'US-GAAP' }))
+
+    expect(await screen.findByText('part of Revenues')).toBeInTheDocument()
+
+    // Credits are 500, not the 800 the three rows add up to, so the books tie.
+    const totals = screen.getByText('TOTALS').closest('tr') as HTMLElement
+    expect(totals).toHaveTextContent('$500.00')
+    expect(totals).not.toHaveTextContent('$800.00')
+  })
+})
+
 describe('trialBalanceCsv', () => {
+  it('names a breakdown row and leaves it out of the total', () => {
+    const row = (code: string, credits: number, partOf: string | null) => ({
+      accountId: code,
+      accountCode: code,
+      accountName: code,
+      classification: 'revenue' as const,
+      accountType: null,
+      totalDebits: 0,
+      totalCredits: credits,
+      netBalance: -credits,
+      partOf,
+      _graphId: 'kg_a',
+      _graphName: 'A',
+    })
+    const csv = trialBalanceCsv(
+      [
+        row('ProductRevenue', 300, 'us-gaap:Revenues'),
+        row('Revenues', 500, null),
+      ],
+      'usgaap'
+    ).split('\n')
+
+    expect(csv).toEqual([
+      'Concept,Reporting line,Classification,Debits,Credits,Net balance,Part of',
+      'ProductRevenue,ProductRevenue,Revenue,0.00,300.00,-300.00,Revenues',
+      'Revenues,Revenues,Revenue,0.00,500.00,-500.00,',
+      ',Total,,0.00,500.00,-500.00,',
+    ])
+  })
+
   it('writes one row per account, then the totals', () => {
     const row = (
       code: string,
