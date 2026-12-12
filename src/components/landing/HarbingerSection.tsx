@@ -53,15 +53,16 @@ export default function HarbingerSection() {
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
               <div className="bg-secondary-500/15 text-secondary-300 mb-4 inline-block rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
-                The Finance AI Deployment
+                A forward-deployed engineer for finance
               </div>
               <h2 className="font-heading mb-4 text-3xl font-bold text-white sm:text-4xl">
                 Your books as a knowledge graph your AI works from, in two to
                 three weeks
               </h2>
               <p className="mb-4 text-base leading-relaxed text-gray-300">
-                <strong className="text-white">Harbinger FinLab</strong> runs
-                the Finance AI Deployment: RoboSystems where you choose (the
+                <strong className="text-white">Harbinger FinLab</strong> works
+                beside your team as a forward-deployed engineer. The entry scope
+                is the Finance AI Deployment: RoboSystems where you choose (the
                 RoboSystems managed platform, a Dedicated Deployment RoboSystems
                 runs, or your own cloud), on your books, with three working
                 agent workflows, in two to three weeks, at a fixed fee.
@@ -72,8 +73,9 @@ export default function HarbingerSection() {
               </p>
               <p className="mb-4 text-sm leading-relaxed text-gray-400">
                 $7,500 to $10,000, fixed by scope: half up front, half at
-                handover. Hosting is separate: from $99 a month on the managed
-                platform, Dedicated quoted, or free to self-host.
+                handover. Larger scopes are quoted. Hosting is separate: from
+                $99 a month on the managed platform, Dedicated quoted, or free
+                to self-host.
               </p>
               <p className="mb-6 text-sm leading-relaxed text-gray-400">
                 QuickBooks connects directly; any other ledger comes in through
