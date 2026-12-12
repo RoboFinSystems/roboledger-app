@@ -71,9 +71,9 @@ export default function HarbingerSection() {
                 Workiva principal financial knowledge engineer and inactive CPA.
               </p>
               <p className="mb-4 text-sm leading-relaxed text-gray-400">
-                $7,500 to $10,000, fixed by scope: half up front, half at
-                handover. Larger scopes are scoped on a call and quoted. Hosting
-                is separate: from $99 a month on the managed platform, Dedicated
+                A fixed fee, quoted on a call: half up front, half at handover.
+                Larger scopes are scoped on a call and quoted. Hosting is
+                separate: from $99 a month on the managed platform, Dedicated
                 quoted, or free to self-host.
               </p>
               <p className="mb-6 text-sm leading-relaxed text-gray-400">
