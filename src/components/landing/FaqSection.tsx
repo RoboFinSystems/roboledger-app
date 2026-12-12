@@ -53,7 +53,8 @@ const faqs: { q: string; a: ReactNode }[] = [
         chart of accounts and transactions. The other companies start from their
         opening balance sheet and come in through a bank feed or the API.
         Reading, analysis, and planning write nothing back; approved entries go
-        back to QuickBooks only when you post them.
+        back to QuickBooks only when you post them. With Shadow on, RoboLedger
+        only reads QuickBooks and writes nothing back.
       </>
     ),
   },

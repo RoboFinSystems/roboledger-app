@@ -14,4 +14,4 @@ export const SITE_TITLE =
   'RoboLedger: AI accounting software, built as a knowledge graph'
 
 export const SITE_DESCRIPTION =
-  'The general ledger built on RoboSystems, the open-source knowledge graph for finance: every number traced to its entries, one graph for the whole group.'
+  'The general ledger built on RoboSystems, the open-source knowledge graph for finance: connect the ledger you run, read only, or keep the books here.'

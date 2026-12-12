@@ -8,7 +8,7 @@ const stats = [
   {
     stat: 'Your ledger or ours',
     label:
-      'Run RoboLedger beside the ledger you close in today, or keep the books here. An ERP is only ever read, and nothing reaches QuickBooks until you post an entry.',
+      'Run RoboLedger beside the ledger you close in today, or keep the books here. An ERP is only ever read. QuickBooks can be connected read only (Shadow), and otherwise nothing reaches it until you post an entry.',
   },
   {
     stat: 'Consolidated, not combined',
