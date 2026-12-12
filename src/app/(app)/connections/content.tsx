@@ -49,6 +49,9 @@ import { MercuryDisclosure } from './components/MercuryDisclosure'
 import MercurySetupForm, {
   MERCURY_PARTNER_URL,
 } from './components/MercurySetupForm'
+import NetSuiteSetupForm, {
+  NETSUITE_CALLBACK_PATH,
+} from './components/NetSuiteSetupForm'
 import PlaidLinkSetup from './components/PlaidLinkSetup'
 import QuickBooksSetupForm from './components/QuickBooksSetupForm'
 import SyncOptionsModal, {
@@ -68,6 +71,7 @@ const OAUTH_CALLBACK_PATHS: Record<string, string> = {
   quickbooks: '/connections/qb-callback',
   mercury: '/connections/mercury-callback',
   plaid: PLAID_CALLBACK_PATH,
+  netsuite: NETSUITE_CALLBACK_PATH,
 }
 
 interface SyncWatch {
@@ -371,7 +375,10 @@ export default function ModernConnectionsContent() {
   // A synced ledger keeps the group parent's books, whatever its sync state:
   // a bank feed then connects for a subsidiary.
   const parentKept = useMemo(
-    () => connections.some((c) => c.provider.toLowerCase() === 'quickbooks'),
+    () =>
+      connections.some((c) =>
+        ['quickbooks', 'netsuite'].includes(c.provider.toLowerCase())
+      ),
     [connections]
   )
 
@@ -680,6 +687,8 @@ export default function ModernConnectionsContent() {
           <ModalBody>
             {setupProvider === 'quickbooks' ? (
               <QuickBooksSetupForm onCancel={() => setSetupProvider(null)} />
+            ) : setupProvider === 'netsuite' ? (
+              <NetSuiteSetupForm onCancel={() => setSetupProvider(null)} />
             ) : setupProvider === 'plaid' ? (
               <PlaidLinkSetup
                 onCancel={() => setSetupProvider(null)}

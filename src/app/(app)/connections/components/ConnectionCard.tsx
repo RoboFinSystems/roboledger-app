@@ -41,12 +41,14 @@ export const PROVIDER_LABELS: Record<string, string> = {
   mercury: 'Mercury',
   plaid: 'Plaid',
   external: 'External',
+  netsuite: 'NetSuite',
 }
 
 /** Providers whose removal is a disconnect, not a delete: the synced ledger
  *  (QuickBooks) and the bank feeds. */
 export const DISCONNECTING_PROVIDERS = new Set([
   'quickbooks',
+  'netsuite',
   'mercury',
   'plaid',
 ])
@@ -317,8 +319,9 @@ export default function ConnectionCard({
               ))}
 
             {/* Write-back policy — outbound only; governs whether
-                close-period publishes RL-originated entries to QuickBooks. */}
-            {provider === 'quickbooks' && (
+                close-period publishes RL-originated entries to the synced
+                ledger (QuickBooks, or NetSuite on this fork). */}
+            {(provider === 'quickbooks' || provider === 'netsuite') && (
               <div className="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700">
                 <label
                   htmlFor={`write-policy-${connection.connection_id}`}
@@ -346,7 +349,7 @@ export default function ConnectionCard({
                   }}
                 >
                   <option value="qb_authoritative">
-                    QuickBooks authoritative — write back on close
+                    {label} authoritative — write back on close
                   </option>
                   <option value="shadow">
                     Shadow — observe only, write nothing
@@ -358,8 +361,10 @@ export default function ConnectionCard({
                   )}
                 </Select>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {WRITE_POLICY_HELP[writePolicyValue] ??
-                    WRITE_POLICY_HELP.qb_authoritative}
+                  {(
+                    WRITE_POLICY_HELP[writePolicyValue] ??
+                    WRITE_POLICY_HELP.qb_authoritative
+                  ).replaceAll('QuickBooks', label)}
                 </p>
               </div>
             )}
