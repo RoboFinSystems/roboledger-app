@@ -64,18 +64,17 @@ export default function HarbingerSection() {
                 beside your team as a forward-deployed engineer. The entry scope
                 is the Finance AI Deployment: RoboSystems where you choose (the
                 RoboSystems managed platform, a Dedicated Deployment RoboSystems
-                runs, or your own cloud), on your books, with three working
-                agent workflows, in two to three weeks, at a fixed fee.
-                It&apos;s for the person who owns the numbers (a CFO, a
-                controller or an owner) and the person who wires AI to them.
-                Built by a former Workiva principal financial knowledge engineer
-                and inactive CPA.
+                runs, or your own cloud), on your books, with working agent
+                workflows, in two to three weeks, at a fixed fee. It&apos;s for
+                the person who owns the numbers (a CFO, a controller or an
+                owner) and the person who wires AI to them. Built by a former
+                Workiva principal financial knowledge engineer and inactive CPA.
               </p>
               <p className="mb-4 text-sm leading-relaxed text-gray-400">
                 $7,500 to $10,000, fixed by scope: half up front, half at
-                handover. Larger scopes are quoted. Hosting is separate: from
-                $99 a month on the managed platform, Dedicated quoted, or free
-                to self-host.
+                handover. Larger scopes are scoped on a call and quoted. Hosting
+                is separate: from $99 a month on the managed platform, Dedicated
+                quoted, or free to self-host.
               </p>
               <p className="mb-6 text-sm leading-relaxed text-gray-400">
                 QuickBooks connects directly; any other ledger comes in through

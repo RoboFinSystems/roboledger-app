@@ -42,7 +42,7 @@ const books = [
   },
   {
     title: 'Bank feeds',
-    body: 'Transactions land for you to classify, with suggestions that learn from what you committed before.',
+    body: 'Transactions land for you to classify, with suggestions drawn from what you committed before.',
   },
   {
     title: 'Reports and forecasts',

@@ -19,9 +19,9 @@ export default function ContrastSection() {
             Your board pack is out of date the day you send it
           </h2>
           <p className="mx-auto max-w-3xl text-base text-gray-300 sm:text-lg md:text-xl">
-            An export keeps the numbers and loses everything behind them. Keep
-            the books on a ledger your AI can query, and the answer is current
-            and you can ask why.
+            An export keeps the numbers and loses everything behind them. Read
+            the books you already keep into a knowledge graph your AI can query,
+            and the answer is current and you can ask why.
           </p>
         </div>
 
