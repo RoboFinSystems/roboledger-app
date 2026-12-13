@@ -320,7 +320,7 @@ export default function ConnectionCard({
 
             {/* Write-back policy — outbound only; governs whether
                 close-period publishes RL-originated entries to the synced
-                ledger (QuickBooks, or NetSuite on this fork). */}
+                ledger (QuickBooks or NetSuite). */}
             {(provider === 'quickbooks' || provider === 'netsuite') && (
               <div className="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700">
                 <label

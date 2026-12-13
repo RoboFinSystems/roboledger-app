@@ -66,7 +66,7 @@ export default function NetSuiteCallbackPage() {
         const company = searchParams.get('company')
         const state = searchParams.get('state')
 
-        if (!code || !company) {
+        if (!code || !company || !state) {
           setError(
             'This NetSuite callback link has no authorization code — it was probably already used or opened directly. Start the connection again from Connections.'
           )
