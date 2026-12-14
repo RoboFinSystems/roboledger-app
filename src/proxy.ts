@@ -2,13 +2,16 @@ import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 
 /**
- * The origin of the API this build talks to. Listed in `connect-src` next to
- * the RoboSystems hosts so a deployment pointed at its own API (a fork, a
- * self-hosted image) can reach it. An unparsable value adds nothing.
+ * The origin of a URL this build is configured with: the API it talks to, and
+ * the storage endpoint its presigned links point at when that is not AWS S3
+ * (the development stack's S3 server, a self-host's own). Listed in
+ * `connect-src` next to the RoboSystems hosts so a deployment pointed at its
+ * own (a fork, a self-hosted image) can reach them. An unparsable value adds
+ * nothing.
  */
-function configuredApiOrigin(): string {
+function configuredOrigin(raw: string | undefined): string {
   try {
-    const u = new URL(process.env.NEXT_PUBLIC_ROBOSYSTEMS_API_URL ?? '')
+    const u = new URL(raw ?? '')
     // Only a plain http(s) host may enter the policy: a stray `*`, `;` or
     // quote would widen or break it.
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return ''
@@ -35,7 +38,12 @@ export function proxy(request: NextRequest) {
   const S3_UPLOAD_HOSTS =
     'https://*.s3.amazonaws.com https://*.s3.us-east-1.amazonaws.com'
 
-  const API_ORIGIN = configuredApiOrigin()
+  const CONFIGURED_ORIGINS = [
+    configuredOrigin(process.env.NEXT_PUBLIC_ROBOSYSTEMS_API_URL),
+    configuredOrigin(process.env.NEXT_PUBLIC_S3_ENDPOINT_URL),
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   // Comprehensive CSP configuration for modern web apps
   const cspDirectives = [
@@ -82,7 +90,7 @@ export function proxy(request: NextRequest) {
         'https://region1.google-analytics.com https://www.googletagmanager.com ' +
         'https://tagmanager.google.com wss://ws-us3.pusher.com https://sockjs-us3.pusher.com ' +
         'https://production.plaid.com https://sandbox.plaid.com ' +
-        API_ORIGIN
+        CONFIGURED_ORIGINS
       : "connect-src 'self' " +
         'https://api.robosystems.ai https://staging.api.robosystems.ai ' +
         `${S3_UPLOAD_HOSTS} ` +
@@ -91,7 +99,7 @@ export function proxy(request: NextRequest) {
         'https://region1.google-analytics.com https://www.googletagmanager.com ' +
         'https://tagmanager.google.com wss://ws-us3.pusher.com https://sockjs-us3.pusher.com ' +
         'https://production.plaid.com https://sandbox.plaid.com ' +
-        API_ORIGIN,
+        CONFIGURED_ORIGINS,
 
     // Frame sources - Allow Cloudflare CAPTCHA and common embeds
     // Plaid Link runs in a frame from Plaid's CDN; its script and its API
