@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+import { fetchArtifact } from './upstream'
 import { allowedHolonUrl, MAX_HOLON_BYTES } from './validate'
 
 /**
@@ -105,9 +106,9 @@ export async function POST(req: NextRequest) {
 
   let upstream: Response
   try {
-    // `manual` keeps a redirect from relocating the fetch to a host that
-    // allowedHolonUrl never vetted; a 3xx simply fails the !ok check below.
-    upstream = await fetch(target.url.toString(), { redirect: 'manual' })
+    // Redirects are never followed, so one cannot relocate the fetch to a host
+    // that allowedHolonUrl never vetted; a 3xx simply fails the !ok check below.
+    upstream = await fetchArtifact(target.url)
   } catch {
     return jsonError('Upstream fetch failed', 502)
   }
