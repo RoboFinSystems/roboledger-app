@@ -144,6 +144,9 @@ export default function ModernConnectionsContent() {
   >([])
   const [providersLoading, setProvidersLoading] = useState(false)
   const mercuryOption = availableProviders.find((p) => p.provider === 'mercury')
+  const netsuiteOption = availableProviders.find(
+    (p) => p.provider === 'netsuite'
+  )
   // Which provider setup form to show (null = provider list)
   const [setupProvider, setSetupProvider] = useState<string | null>(null)
   const { showError, showSuccess, ToastContainer } = useToast()
@@ -688,7 +691,12 @@ export default function ModernConnectionsContent() {
             {setupProvider === 'quickbooks' ? (
               <QuickBooksSetupForm onCancel={() => setSetupProvider(null)} />
             ) : setupProvider === 'netsuite' ? (
-              <NetSuiteSetupForm onCancel={() => setSetupProvider(null)} />
+              <NetSuiteSetupForm
+                clientIdRequired={netsuiteOption?.required_config?.includes(
+                  'client_id'
+                )}
+                onCancel={() => setSetupProvider(null)}
+              />
             ) : setupProvider === 'plaid' ? (
               <PlaidLinkSetup
                 onCancel={() => setSetupProvider(null)}

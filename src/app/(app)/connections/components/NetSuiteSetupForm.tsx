@@ -3,7 +3,7 @@
 import { apiErrorMessage } from '@/lib/ledger/errors'
 import { useLedgerGraph } from '@/lib/useLedgerGraph'
 import { SDK, unwrapSdk } from '@robosystems/core'
-import { Alert, Button } from '@robosystems/core/ui'
+import { Alert, Button, Label, TextInput } from '@robosystems/core/ui'
 import { Spinner } from '@robosystems/core/ui-components'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
@@ -25,23 +25,35 @@ export function netsuiteRedirectOrigin(): string {
 type CreateConnectionOptions = Parameters<typeof SDK.createConnection>[0]
 
 interface NetSuiteSetupFormProps {
+  /** The deployment names no integration record of its own, so the account's
+   *  administrator must give theirs. */
+  clientIdRequired?: boolean
   onCancel: () => void
 }
 
 export default function NetSuiteSetupForm({
+  clientIdRequired = false,
   onCancel,
 }: NetSuiteSetupFormProps) {
   const router = useRouter()
   const currentGraphId = useLedgerGraph().graph?.graphId ?? null
+  const [clientId, setClientId] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const insecure =
-    typeof window !== 'undefined' &&
-    !netsuiteRedirectOrigin().startsWith('https://')
+  const callbackUrl =
+    typeof window !== 'undefined'
+      ? `${netsuiteRedirectOrigin()}${NETSUITE_CALLBACK_PATH}`
+      : null
+  const insecure = callbackUrl !== null && !callbackUrl.startsWith('https://')
 
   const handleConnect = async () => {
     if (!currentGraphId) {
       setError('No graph selected')
+      return
+    }
+    const ownClientId = clientId.trim()
+    if (clientIdRequired && !ownClientId) {
+      setError('Enter the client ID from your NetSuite integration record')
       return
     }
 
@@ -51,14 +63,15 @@ export default function NetSuiteSetupForm({
     try {
       // No account id: the user picks the account at NetSuite's sign-in, and
       // the callback names it, as Intuit names a QuickBooks company. The
-      // published client types predate NetSuite, hence the cast.
+      // published client types predate NetSuite, hence the cast. An empty
+      // client id falls back to this deployment's integration record.
       const created = unwrapSdk(
         await SDK.createConnection({
           path: { graph_id: currentGraphId },
           body: {
             provider: 'netsuite',
             entity_id: currentGraphId,
-            netsuite_config: {},
+            netsuite_config: ownClientId ? { client_id: ownClientId } : {},
           },
         } as unknown as CreateConnectionOptions)
       )
@@ -118,6 +131,38 @@ export default function NetSuiteSetupForm({
           a role, and allow access. The role needs SuiteQL through REST web
           services.
         </p>
+        <div className="mx-auto mb-4 max-w-md text-left">
+          <Label htmlFor="netsuite-client-id">
+            {clientIdRequired
+              ? 'Integration client ID'
+              : 'Integration client ID — optional'}
+          </Label>
+          <TextInput
+            id="netsuite-client-id"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={128}
+            value={clientId}
+            onChange={(e) => setClientId(e.target.value)}
+            disabled={loading}
+            placeholder={
+              clientIdRequired
+                ? 'Paste the Client ID'
+                : "Leave empty to use this app's integration"
+            }
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            From your account&rsquo;s integration record (Setup → Integration →
+            Manage Integrations): Authorization Code Grant and Public Client on,
+            and{' '}
+            {callbackUrl ? (
+              <code className="break-all">{callbackUrl}</code>
+            ) : (
+              'this app’s NetSuite callback address'
+            )}{' '}
+            as its Redirect URI. A public client has no secret.
+          </p>
+        </div>
         <div className="border-primary-200 bg-primary-50 text-primary-900 dark:border-primary-700/40 dark:bg-primary-900/20 dark:text-primary-100 mx-auto mb-4 max-w-md rounded-md border p-3 text-left text-xs">
           After connecting, an initial sync imports the account&apos;s posted
           history automatically. Later syncs read what changed since the last

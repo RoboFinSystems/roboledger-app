@@ -39,6 +39,10 @@ vi.mock('@robosystems/core/ui', () => ({
       {children}
     </button>
   ),
+  Label: ({ children, htmlFor }: any) => (
+    <label htmlFor={htmlFor}>{children}</label>
+  ),
+  TextInput: (props: any) => <input {...props} />,
 }))
 
 import NetSuiteSetupForm from '../components/NetSuiteSetupForm'
@@ -106,6 +110,51 @@ describe('NetSuiteSetupForm', () => {
     expect(mockInitOAuth.mock.calls[0][0].body.redirect_uri).toBe(
       'https://localhost:8443/connections/netsuite-callback'
     )
+  })
+
+  it("sends the account's own client id when one is entered", async () => {
+    mockCreateConnection.mockResolvedValue({
+      data: { connection_id: 'conn_ns' },
+    })
+    mockInitOAuth.mockResolvedValue({
+      data: { auth_url: 'https://system.netsuite.com/app/login/oauth2/x' },
+    })
+
+    render(<NetSuiteSetupForm onCancel={() => {}} />)
+    expect(screen.getByLabelText(/optional/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(/Integration client ID/), {
+      target: { value: '  own-client-id  ' },
+    })
+    fireEvent.click(screen.getByText('Sign in with NetSuite'))
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalled())
+    expect(mockCreateConnection.mock.calls[0][0].body.netsuite_config).toEqual({
+      client_id: 'own-client-id',
+    })
+  })
+
+  it('requires a client id when the deployment has none', async () => {
+    render(<NetSuiteSetupForm clientIdRequired onCancel={() => {}} />)
+    expect(screen.queryByLabelText(/optional/)).toBeNull()
+    fireEvent.click(screen.getByText('Sign in with NetSuite'))
+
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('alert')
+          .some((a) => a.textContent?.includes('client ID'))
+      ).toBe(true)
+    )
+    expect(mockCreateConnection).not.toHaveBeenCalled()
+  })
+
+  it('shows the callback address to register on the integration record', () => {
+    render(<NetSuiteSetupForm onCancel={() => {}} />)
+    expect(
+      screen.getByText(
+        `${window.location.origin}/connections/netsuite-callback`
+      )
+    ).toBeTruthy()
   })
 
   it('shows the refusal and stays on the form', async () => {
