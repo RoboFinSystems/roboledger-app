@@ -51,6 +51,29 @@ function endpointOverride(): URL | null {
 }
 
 /**
+ * Where the proxy connects for a target on the endpoint override, when that is
+ * not the override's own address: an app in a container reaches the
+ * development stack's S3 server by its service name, while presigned URLs name
+ * the address the browser uses. Server-only env; null when unset, malformed,
+ * or the target is not on the override.
+ */
+export function internalOriginFor(target: URL): URL | null {
+  const raw = process.env.S3_INTERNAL_ENDPOINT_URL?.trim()
+  if (!raw) return null
+  const override = endpointOverride()
+  if (!override || target.origin !== override.origin) return null
+  try {
+    const internal = new URL(raw)
+    if (internal.protocol !== 'http:' && internal.protocol !== 'https:') {
+      return null
+    }
+    return internal
+  } catch {
+    return null
+  }
+}
+
+/**
  * The object key the URL addresses, if its host is one this deployment serves
  * report bundles from. Returns null for any other host.
  *
