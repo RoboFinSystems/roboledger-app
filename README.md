@@ -1,5 +1,7 @@
 # RoboLedger App
 
+![RoboLedger App: the general ledger built as a knowledge graph](.github/cover.png)
+
 **The general ledger and financial reporting app built on [RoboSystems](https://github.com/RoboFinSystems/robosystems), the open-source knowledge graph for finance.** RoboLedger is a full accounting system in its own right: close, consolidation, schedules, bank feeds, reconciliations and forecasting, every number traced to the entry. This repository is its web app, served at [roboledger.ai](https://roboledger.ai).
 
 The books live in an entity graph, where everything written is a block: [Event Blocks](https://robosystems.ai/docs/technical/event-driven-ledger) record what happened and the ledger derives the debits and credits, [Information Blocks](https://robosystems.ai/docs/technical/information-blocks) are the statements, schedules, metrics and disclosures, and [Taxonomy Blocks](https://robosystems.ai/docs/technical/taxonomy-and-frameworks) carry `rs-gaap`, the reporting taxonomy the chart of accounts maps to. Your AI agents work the same books over MCP; the app is where you connect them, see what the agent is working from, and review and approve what it did.
