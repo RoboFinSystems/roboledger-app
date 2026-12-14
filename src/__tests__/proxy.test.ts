@@ -19,6 +19,19 @@ describe('proxy CSP', () => {
     expect(connectSrc()).toContain('https://api.robosystems.ai')
   })
 
+  it('lets the browser reach the storage endpoint this build is configured for', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_S3_ENDPOINT_URL', 'http://localhost:8333')
+    const sources = connectSrc().trim().split(/\s+/)
+    expect(sources).toContain('http://localhost:8333')
+    expect(sources).toContain('https://*.s3.amazonaws.com')
+  })
+
+  it('adds nothing for a storage endpoint that is a placeholder', () => {
+    vi.stubEnv('NEXT_PUBLIC_S3_ENDPOINT_URL', '__PLACEHOLDER_S3_ENDPOINT_URL__')
+    expect(connectSrc()).not.toContain('PLACEHOLDER')
+  })
+
   it('adds nothing for an unparsable API URL', () => {
     vi.stubEnv('NEXT_PUBLIC_ROBOSYSTEMS_API_URL', '__PLACEHOLDER__')
     expect(connectSrc()).not.toContain('__PLACEHOLDER__')
