@@ -17,6 +17,7 @@ import {
 } from '@/lib/ledger/suggestions'
 import { useConsoleReload } from '@/lib/useConsoleReload'
 import { useLedgerGraph } from '@/lib/useLedgerGraph'
+import { useSourceOptions } from '@/lib/useSourceOptions'
 import type { LedgerAgent, LedgerEventBlock } from '@robosystems/client/clients'
 import {
   clients,
@@ -185,6 +186,11 @@ const InboxContent: FC = function () {
   const [agentsVersion, setAgentsVersion] = useState(0)
 
   const { graph: currentGraph } = useLedgerGraph()
+  const sourceOptions = useSourceOptions(
+    currentGraph?.graphId,
+    SOURCE_OPTIONS,
+    source
+  )
   const { entityId } = useEntityScope()
 
   // A /do in the console drawer that changed this graph, such as a line
@@ -483,7 +489,7 @@ const InboxContent: FC = function () {
           value={source}
           onChange={setSource}
         >
-          {SOURCE_OPTIONS.map((o) => (
+          {sourceOptions.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>

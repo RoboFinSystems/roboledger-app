@@ -4,6 +4,7 @@ import { FilterBar, FilterSelect, SearchField } from '@/components/FilterBar'
 import { formatDate } from '@/lib/ledger/formatters'
 import { useConsoleReload } from '@/lib/useConsoleReload'
 import { useLedgerGraph } from '@/lib/useLedgerGraph'
+import { useSourceOptions } from '@/lib/useSourceOptions'
 import type { LedgerAgent } from '@robosystems/client/clients'
 import {
   clients,
@@ -66,6 +67,11 @@ const AgentsContent: FC = function () {
   const [selectedId, setSelectedId] = useState<string | null>(initialId)
 
   const { graph: currentGraph } = useLedgerGraph()
+  const sourceOptions = useSourceOptions(
+    currentGraph?.graphId,
+    SOURCE_OPTIONS,
+    source
+  )
 
   // A /do in the console drawer that changed this graph, such as a
   // counterparty added there. The reload keeps the table on screen.
@@ -156,7 +162,7 @@ const AgentsContent: FC = function () {
           value={source}
           onChange={setSource}
         >
-          {SOURCE_OPTIONS.map((o) => (
+          {sourceOptions.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
