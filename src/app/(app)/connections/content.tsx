@@ -51,6 +51,7 @@ import MercurySetupForm, {
 } from './components/MercurySetupForm'
 import NetSuiteSetupForm, {
   NETSUITE_CALLBACK_PATH,
+  netsuiteRedirectOrigin,
 } from './components/NetSuiteSetupForm'
 import PlaidLinkSetup from './components/PlaidLinkSetup'
 import QuickBooksSetupForm from './components/QuickBooksSetupForm'
@@ -421,7 +422,11 @@ export default function ModernConnectionsContent() {
           path: { graph_id: currentGraphId },
           body: {
             connection_id: connection.connection_id,
-            redirect_uri: `${window.location.origin}${callbackPath}`,
+            redirect_uri: `${
+              provider === 'netsuite'
+                ? netsuiteRedirectOrigin()
+                : window.location.origin
+            }${callbackPath}`,
           },
         })
       )

@@ -24,6 +24,9 @@ export function netsuiteRedirectOrigin(): string {
 
 type CreateConnectionOptions = Parameters<typeof SDK.createConnection>[0]
 
+/** A NetSuite internal id, as the API accepts for subsidiary and book. */
+const INTERNAL_ID = /^[0-9]+$/
+
 interface NetSuiteSetupFormProps {
   /** The deployment names no integration record of its own, so the account's
    *  administrator must give theirs. */
@@ -38,6 +41,8 @@ export default function NetSuiteSetupForm({
   const router = useRouter()
   const currentGraphId = useLedgerGraph().graph?.graphId ?? null
   const [clientId, setClientId] = useState('')
+  const [subsidiaryId, setSubsidiaryId] = useState('')
+  const [accountingBookId, setAccountingBookId] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const callbackUrl =
@@ -57,6 +62,18 @@ export default function NetSuiteSetupForm({
       return
     }
 
+    const subsidiary = subsidiaryId.trim()
+    const book = accountingBookId.trim()
+    if (
+      (subsidiary && !INTERNAL_ID.test(subsidiary)) ||
+      (book && !INTERNAL_ID.test(book))
+    ) {
+      setError(
+        'Subsidiary and accounting book take NetSuite internal ids (numbers only)'
+      )
+      return
+    }
+
     setLoading(true)
     setError(null)
 
@@ -71,7 +88,11 @@ export default function NetSuiteSetupForm({
           body: {
             provider: 'netsuite',
             entity_id: currentGraphId,
-            netsuite_config: ownClientId ? { client_id: ownClientId } : {},
+            netsuite_config: {
+              ...(ownClientId ? { client_id: ownClientId } : {}),
+              ...(subsidiary ? { subsidiary_id: subsidiary } : {}),
+              ...(book ? { accounting_book_id: book } : {}),
+            },
           },
         } as unknown as CreateConnectionOptions)
       )
@@ -163,6 +184,54 @@ export default function NetSuiteSetupForm({
             as its Redirect URI. A public client has no secret.
           </p>
         </div>
+        <details
+          className="mx-auto mb-4 max-w-md text-left"
+          data-testid="netsuite-advanced"
+        >
+          <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">
+            Advanced: OneWorld and Multi-Book
+          </summary>
+          <div className="mt-3 space-y-3">
+            <div>
+              <Label htmlFor="netsuite-subsidiary-id">
+                Subsidiary internal ID
+              </Label>
+              <TextInput
+                id="netsuite-subsidiary-id"
+                autoComplete="off"
+                inputMode="numeric"
+                maxLength={20}
+                value={subsidiaryId}
+                onChange={(e) => setSubsidiaryId(e.target.value)}
+                disabled={loading}
+                placeholder="Leave empty on a single-subsidiary account"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Required when the account has more than one subsidiary: the sync
+                loads that one subsidiary&rsquo;s books, which must be in USD.
+                Find it under Setup → Company → Subsidiaries (the ID column).
+              </p>
+            </div>
+            <div>
+              <Label htmlFor="netsuite-accounting-book-id">
+                Accounting book internal ID
+              </Label>
+              <TextInput
+                id="netsuite-accounting-book-id"
+                autoComplete="off"
+                inputMode="numeric"
+                maxLength={20}
+                value={accountingBookId}
+                onChange={(e) => setAccountingBookId(e.target.value)}
+                disabled={loading}
+                placeholder="Leave empty on an account with one book"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Multi-Book Accounting only: the book to load.
+              </p>
+            </div>
+          </div>
+        </details>
         <div className="border-primary-200 bg-primary-50 text-primary-900 dark:border-primary-700/40 dark:bg-primary-900/20 dark:text-primary-100 mx-auto mb-4 max-w-md rounded-md border p-3 text-left text-xs">
           After connecting, an initial sync imports the account&apos;s posted
           history automatically. Later syncs read what changed since the last

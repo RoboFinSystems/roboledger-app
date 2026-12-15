@@ -38,6 +38,7 @@ const TYPE_OPTIONS = [
 const SOURCE_OPTIONS = [
   { value: '', label: 'All sources' },
   { value: 'quickbooks', label: 'QuickBooks' },
+  { value: 'netsuite', label: 'NetSuite' },
   { value: 'manual', label: 'Manual' },
   { value: 'system', label: 'System' },
 ]

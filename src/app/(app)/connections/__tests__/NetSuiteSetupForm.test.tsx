@@ -133,6 +133,47 @@ describe('NetSuiteSetupForm', () => {
     })
   })
 
+  it('sends a subsidiary and accounting book when entered', async () => {
+    mockCreateConnection.mockResolvedValue({
+      data: { connection_id: 'conn_ns' },
+    })
+    mockInitOAuth.mockResolvedValue({
+      data: { auth_url: 'https://system.netsuite.com/app/login/oauth2/x' },
+    })
+
+    render(<NetSuiteSetupForm onCancel={() => {}} />)
+    fireEvent.change(screen.getByLabelText(/Subsidiary internal ID/), {
+      target: { value: ' 3 ' },
+    })
+    fireEvent.change(screen.getByLabelText(/Accounting book internal ID/), {
+      target: { value: '2' },
+    })
+    fireEvent.click(screen.getByText('Sign in with NetSuite'))
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalled())
+    expect(mockCreateConnection.mock.calls[0][0].body.netsuite_config).toEqual({
+      subsidiary_id: '3',
+      accounting_book_id: '2',
+    })
+  })
+
+  it('refuses a subsidiary that is not an internal id', async () => {
+    render(<NetSuiteSetupForm onCancel={() => {}} />)
+    fireEvent.change(screen.getByLabelText(/Subsidiary internal ID/), {
+      target: { value: 'Parent Co' },
+    })
+    fireEvent.click(screen.getByText('Sign in with NetSuite'))
+
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('alert')
+          .some((a) => a.textContent?.includes('internal ids'))
+      ).toBe(true)
+    )
+    expect(mockCreateConnection).not.toHaveBeenCalled()
+  })
+
   it('requires a client id when the deployment has none', async () => {
     render(<NetSuiteSetupForm clientIdRequired onCancel={() => {}} />)
     expect(screen.queryByLabelText(/optional/)).toBeNull()

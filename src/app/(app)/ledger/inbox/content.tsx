@@ -68,6 +68,7 @@ const STATUS_OPTIONS = [
 export const SOURCE_OPTIONS = [
   { value: '', label: 'All sources' },
   { value: 'quickbooks', label: 'QuickBooks' },
+  { value: 'netsuite', label: 'NetSuite' },
   { value: 'plaid', label: 'Plaid' },
   { value: 'mercury', label: 'Mercury' },
   { value: 'manual', label: 'Manual' },

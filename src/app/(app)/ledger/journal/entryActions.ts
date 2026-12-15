@@ -11,7 +11,8 @@ export interface ActionableEntry {
 }
 
 /**
- * How a ledger kept elsewhere relates to this one. `synced`: QuickBooks
+ * How a ledger kept elsewhere relates to this one (QuickBooks, or NetSuite,
+ * which works the same way). `synced`: QuickBooks
  * syncs down and RoboLedger writes nothing back. `shadow`: QuickBooks keeps
  * the books and close posts nothing here, so a reversal cannot post either.
  * `writeback`: close also publishes RoboLedger's own entries to QuickBooks
@@ -42,6 +43,17 @@ export interface LedgerScope {
 const isQuickBooks = (c: LedgerConnection): boolean =>
   c.provider?.toLowerCase() === 'quickbooks'
 
+/** Ledgers that sync down and can take RoboLedger's entries back, under the
+ *  same write policies: QuickBooks and NetSuite. Any other keeper is a
+ *  mirror. */
+const SYNCED_LEDGER_LABELS: Record<string, string> = {
+  quickbooks: 'QuickBooks',
+  netsuite: 'NetSuite',
+}
+
+const isSyncedLedger = (c: LedgerConnection): boolean =>
+  (c.provider?.toLowerCase() ?? '') in SYNCED_LEDGER_LABELS
+
 const keepsTheBooksOf = (c: LedgerConnection, scope: LedgerScope): boolean => {
   // QuickBooks keeps books unless the API says otherwise (a row from before
   // the field); any other connection keeps them only when the API says so.
@@ -68,7 +80,7 @@ export const quickBooksMode = (
   scope: LedgerScope = { entityId: null, parentId: null }
 ): QuickBooksMode => {
   const keepers = connections.filter((c) => keepsTheBooksOf(c, scope))
-  if (keepers.some((c) => !isQuickBooks(c))) return 'mirrored'
+  if (keepers.some((c) => !isSyncedLedger(c))) return 'mirrored'
   if (keepers.some((c) => WRITEBACK_POLICIES.has(c.write_policy ?? '')))
     return 'writeback'
   // Under shadow, close posts nothing here, and neither may a reversal.
@@ -76,9 +88,25 @@ export const quickBooksMode = (
   return keepers.length > 0 ? 'synced' : 'none'
 }
 
+/** The name of the synced ledger that keeps one entity's books, for the
+ *  notes that send the user there. QuickBooks when none is known. */
+export const ledgerKeeperLabel = (
+  connections: LedgerConnection[],
+  scope: LedgerScope = { entityId: null, parentId: null }
+): string => {
+  const keeper = connections.find(
+    (c) => keepsTheBooksOf(c, scope) && isSyncedLedger(c)
+  )
+  return (
+    SYNCED_LEDGER_LABELS[keeper?.provider?.toLowerCase() ?? ''] ?? 'QuickBooks'
+  )
+}
+
 export interface ActionContext {
   /** `null` while unknown. */
   quickBooks: QuickBooksMode | null
+  /** The synced ledger's name, from `ledgerKeeperLabel`. */
+  ledgerLabel?: string
   /** The fiscal calendar's `closedThrough` (`YYYY-MM`); `null` when none. */
   closedThrough: string | null
   calendarLoaded: boolean
@@ -138,11 +166,12 @@ export const entryActions = (
       note: 'Mirrored from the ledger that keeps these books. Correct it there.',
     }
   }
+  const label = ctx.ledgerLabel ?? 'QuickBooks'
   if (ctx.quickBooks === 'writeback' || ctx.quickBooks === 'shadow') {
-    return { ...NONE, note: 'QuickBooks keeps these books. Reverse it there.' }
+    return { ...NONE, note: `${label} keeps these books. Reverse it there.` }
   }
   if (ctx.quickBooks === 'synced' && entry.provenance === 'source_sync') {
-    return { ...NONE, note: 'Synced from QuickBooks. Correct it there.' }
+    return { ...NONE, note: `Synced from ${label}. Correct it there.` }
   }
   return { edit: false, delete: false, reverse: true }
 }

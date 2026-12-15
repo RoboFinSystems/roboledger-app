@@ -48,7 +48,11 @@ import {
   HiSearch,
 } from 'react-icons/hi'
 import { TbBook2, TbReceipt } from 'react-icons/tb'
-import { quickBooksMode, type QuickBooksMode } from './entryActions'
+import {
+  ledgerKeeperLabel,
+  quickBooksMode,
+  type QuickBooksMode,
+} from './entryActions'
 import { JournalEntriesPanel } from './JournalEntriesPanel'
 import { NewJournalEntryModal } from './NewJournalEntryModal'
 
@@ -152,6 +156,7 @@ const JournalContent: FC = function () {
   // months, the entity) changes, so a reload after a write does not briefly
   // offer verbs on closed rows.
   const [quickBooks, setQuickBooks] = useState<QuickBooksMode | null>(null)
+  const [ledgerLabel, setLedgerLabel] = useState('QuickBooks')
   const [closedThrough, setClosedThrough] = useState<string | null>(null)
   const [calendarLoaded, setCalendarLoaded] = useState(false)
   const [verbContextFailed, setVerbContextFailed] = useState(false)
@@ -172,12 +177,9 @@ const JournalContent: FC = function () {
           await SDK.listConnections({ path: { graph_id: ledgerGraphId } })
         )
         if (cancelled) return
-        setQuickBooks(
-          quickBooksMode(Array.isArray(connections) ? connections : [], {
-            entityId,
-            parentId,
-          })
-        )
+        const listed = Array.isArray(connections) ? connections : []
+        setQuickBooks(quickBooksMode(listed, { entityId, parentId }))
+        setLedgerLabel(ledgerKeeperLabel(listed, { entityId, parentId }))
       } catch (err) {
         console.error('Error loading connections for the journal:', err)
         if (!cancelled) setVerbContextFailed(true)
@@ -465,6 +467,7 @@ const JournalContent: FC = function () {
           endDate={endDate}
           refreshKey={refreshKey}
           quickBooks={quickBooks}
+          ledgerLabel={ledgerLabel}
           closedThrough={closedThrough}
           calendarLoaded={calendarLoaded}
           contextFailed={verbContextFailed}

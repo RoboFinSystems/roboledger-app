@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { entryActions, quickBooksMode } from '../entryActions'
+import {
+  entryActions,
+  ledgerKeeperLabel,
+  quickBooksMode,
+} from '../entryActions'
 
 describe('quickBooksMode', () => {
   it('is none without a QuickBooks connection', () => {
@@ -137,5 +141,43 @@ describe('entryActions on mirrored books', () => {
       { ...ctx, quickBooks: 'mirrored' }
     )
     expect(actions.edit).toBe(true)
+  })
+})
+
+describe('NetSuite keeps books the way QuickBooks does', () => {
+  const keeper = { provider: 'netsuite', keeps_books: true }
+
+  it('is shadow or writeback, not mirrored, by its write policy', () => {
+    expect(quickBooksMode([{ ...keeper, write_policy: 'shadow' }])).toBe(
+      'shadow'
+    )
+    expect(
+      quickBooksMode([{ ...keeper, write_policy: 'qb_authoritative' }])
+    ).toBe('writeback')
+  })
+
+  it('needs the API to say it keeps the books', () => {
+    expect(quickBooksMode([{ provider: 'netsuite' }])).toBe('none')
+  })
+
+  it('names NetSuite in the row notes', () => {
+    expect(ledgerKeeperLabel([{ ...keeper, write_policy: 'shadow' }])).toBe(
+      'NetSuite'
+    )
+    expect(ledgerKeeperLabel([{ provider: 'quickbooks' }])).toBe('QuickBooks')
+    const actions = entryActions(
+      {
+        status: 'posted',
+        postingDate: '2026-09-15',
+        provenance: 'manual_entry',
+      },
+      {
+        quickBooks: 'shadow',
+        ledgerLabel: 'NetSuite',
+        closedThrough: null,
+        calendarLoaded: true,
+      }
+    )
+    expect(actions.note).toBe('NetSuite keeps these books. Reverse it there.')
   })
 })
