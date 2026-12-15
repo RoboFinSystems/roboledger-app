@@ -100,6 +100,8 @@ interface JournalEntriesPanelProps {
   refreshKey: number
   /** See `ActionContext` in `entryActions`. */
   quickBooks: QuickBooksMode | null
+  /** The synced ledger's name for the row notes; QuickBooks when unset. */
+  ledgerLabel?: string
   closedThrough: string | null
   calendarLoaded: boolean
   contextFailed: boolean
@@ -126,6 +128,7 @@ export const JournalEntriesPanel: FC<JournalEntriesPanelProps> = function ({
   endDate,
   refreshKey,
   quickBooks,
+  ledgerLabel,
   closedThrough,
   calendarLoaded,
   contextFailed,
@@ -384,6 +387,7 @@ export const JournalEntriesPanel: FC<JournalEntriesPanelProps> = function ({
                   const isExpanded = expandedIds.has(entry.id)
                   const actions = entryActions(entry, {
                     quickBooks,
+                    ledgerLabel,
                     closedThrough,
                     calendarLoaded,
                     contextFailed,

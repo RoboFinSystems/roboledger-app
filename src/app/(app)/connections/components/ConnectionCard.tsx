@@ -41,19 +41,29 @@ export const PROVIDER_LABELS: Record<string, string> = {
   mercury: 'Mercury',
   plaid: 'Plaid',
   external: 'External',
+  netsuite: 'NetSuite',
 }
 
 /** Providers whose removal is a disconnect, not a delete: the synced ledger
  *  (QuickBooks) and the bank feeds. */
 export const DISCONNECTING_PROVIDERS = new Set([
   'quickbooks',
+  'netsuite',
   'mercury',
   'plaid',
 ])
 
 /** Providers whose first sync initializes the fiscal calendar, and whose
  *  card therefore surfaces the bootstrap state when that could not happen. */
-const CALENDAR_BOOTSTRAP_PROVIDERS = new Set(['quickbooks', 'mercury', 'plaid'])
+const CALENDAR_BOOTSTRAP_PROVIDERS = new Set([
+  'quickbooks',
+  'netsuite',
+  'mercury',
+  'plaid',
+])
+
+/** Ledgers that keep the group parent's books and sync them down. */
+const SYNCED_LEDGERS = new Set(['quickbooks', 'netsuite'])
 
 export interface ConnectionStatus {
   status: string
@@ -92,14 +102,17 @@ export interface FeedEntity {
 /** What a live QuickBooks card may choose; native is what severing leaves. */
 export type WritePolicyChoice = 'qb_authoritative' | 'shadow'
 
-/** What each policy does, in the words the product docs use. */
-const WRITE_POLICY_HELP: Record<string, string> = {
-  qb_authoritative:
-    'RoboLedger-originated entries (schedules, manual JEs) publish to QuickBooks when a period is closed.',
-  shadow:
-    'QuickBooks stays the book of record. Nothing is written to it and the close posts nothing here: drafts become expectations, and what would have blocked the close is reported instead of enforced.',
-  native:
-    'No external ledger — closing posts entries locally. This is what severing leaves; it is not a choice on a live connection.',
+/** What each policy does, in the words the product docs use, for the
+ *  synced ledger named `ledger` (QuickBooks or NetSuite). */
+const writePolicyHelp = (policy: string, ledger: string): string => {
+  switch (policy) {
+    case 'shadow':
+      return `${ledger} stays the book of record. Nothing is written to it and the close posts nothing here: drafts become expectations, and what would have blocked the close is reported instead of enforced.`
+    case 'native':
+      return 'No external ledger — closing posts entries locally. This is what severing leaves; it is not a choice on a live connection.'
+    default:
+      return `RoboLedger-originated entries (schedules, manual JEs) publish to ${ledger} when a period is closed.`
+  }
 }
 
 /** What a mirrored ledger means for the books, in the words the docs use. */
@@ -209,12 +222,11 @@ export default function ConnectionCard({
   // consent): the row keeps its history and resumes from a new sign-in.
   const needsReauth = connection.status === 'needs_reauth'
 
-  // Whose calendars the card reports: QuickBooks keeps one entity's books, a
-  // bank feed books to the entities its accounts are in.
-  const calendarEntities: FeedEntity[] =
-    provider === 'quickbooks'
-      ? [keptEntity ?? { entityId: null, name: 'the company' }]
-      : feedEntities
+  // Whose calendars the card reports: QuickBooks or NetSuite keeps one
+  // entity's books, a bank feed books to the entities its accounts are in.
+  const calendarEntities: FeedEntity[] = SYNCED_LEDGERS.has(provider)
+    ? [keptEntity ?? { entityId: null, name: 'the company' }]
+    : feedEntities
   // An external source that keeps an entity's books: a ledger kept
   // elsewhere, mirrored here read-only. The integration runs its own sync.
   const mirroredLedger =
@@ -311,14 +323,15 @@ export default function ConnectionCard({
                     entityId={entity.entityId}
                     entityName={entity.name}
                     showName={calendarEntities.length > 1}
-                    offerOpeningBalance={provider !== 'quickbooks'}
+                    offerOpeningBalance={!SYNCED_LEDGERS.has(provider)}
                   />
                 </div>
               ))}
 
             {/* Write-back policy — outbound only; governs whether
-                close-period publishes RL-originated entries to QuickBooks. */}
-            {provider === 'quickbooks' && (
+                close-period publishes RL-originated entries to the synced
+                ledger (QuickBooks or NetSuite). */}
+            {(provider === 'quickbooks' || provider === 'netsuite') && (
               <div className="mt-3 border-t border-gray-100 pt-3 dark:border-gray-700">
                 <label
                   htmlFor={`write-policy-${connection.connection_id}`}
@@ -346,7 +359,7 @@ export default function ConnectionCard({
                   }}
                 >
                   <option value="qb_authoritative">
-                    QuickBooks authoritative — write back on close
+                    {label} authoritative — write back on close
                   </option>
                   <option value="shadow">
                     Shadow — observe only, write nothing
@@ -358,8 +371,7 @@ export default function ConnectionCard({
                   )}
                 </Select>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {WRITE_POLICY_HELP[writePolicyValue] ??
-                    WRITE_POLICY_HELP.qb_authoritative}
+                  {writePolicyHelp(writePolicyValue, label)}
                 </p>
               </div>
             )}

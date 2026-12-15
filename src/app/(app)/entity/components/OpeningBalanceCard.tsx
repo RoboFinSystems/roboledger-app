@@ -107,6 +107,7 @@ const OpeningBalanceCard: FC<OpeningBalanceCardProps> = ({
   const offered =
     !locked &&
     entity.source !== 'quickbooks' &&
+    entity.source !== 'netsuite' &&
     entity.entityRole !== 'consolidation'
   if (!opening && !offered) return null
 

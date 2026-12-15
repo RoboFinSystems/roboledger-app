@@ -22,7 +22,7 @@ interface DeleteConnectionModalProps {
 
 /** Providers that ARE the general ledger while connected — the only ones a
  *  cutover to native books applies to. */
-const SYNCED_LEDGER_PROVIDERS = new Set(['quickbooks'])
+const SYNCED_LEDGER_PROVIDERS = new Set(['quickbooks', 'netsuite'])
 
 /** Bank feeds: disconnecting revokes access and purges what the feed
  *  captured but nothing posted (the backend's ``purge_bank_feed``). */
