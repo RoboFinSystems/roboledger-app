@@ -41,8 +41,8 @@
   "dependencies": {
     "@aws-sdk/client-sns": "^3.1176.0",
     "@robosystems/client": "^2.51.1",
-    "@robosystems/core": "^0.22.12",
-    "@robosystems/report-components": "^0.15.2",
+    "@robosystems/core": "^0.22.13",
+    "@robosystems/report-components": "^0.15.3",
     "lru-cache": "^11.5.3",
     "next": "^16.4.6",
     "react": "^19",
