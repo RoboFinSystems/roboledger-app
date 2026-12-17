@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   APP_HOME_PATH,
-  BOOK_PATH,
   GITHUB_URL,
   LOGIN_PATH,
   REGISTER_PATH,
@@ -91,9 +90,8 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          {/* xl, not lg: with Book 20 minutes the full nav needs ~1,090px, so
-              at lg (1024px) the section links wrapped onto two lines; below xl
-              the hamburger menu carries everything */}
+          {/* xl, not lg: the row is tight at 1024px; below xl the hamburger
+              menu carries everything */}
           <nav className="hidden items-center space-x-5 xl:flex xl:space-x-6">
             {NAV_LINKS.map((link) => (
               <Link
@@ -123,14 +121,6 @@ export default function Header() {
                 Login
               </Link>
             )}
-            {/* The meeting is the second ask. A plain <a>: /book redirects to
-                the scheduler on another site. */}
-            <a
-              href={BOOK_PATH}
-              className="rounded-lg border border-gray-600 px-4 py-2 text-sm font-medium whitespace-nowrap text-white transition-colors hover:border-gray-500 hover:bg-white/5"
-            >
-              Book 20 minutes
-            </a>
             {/* The account is the primary button: it is how a visitor leaves
                 an address. */}
             {isSignedIn ? (
@@ -245,13 +235,6 @@ export default function Header() {
                     </Link>
                   </>
                 )}
-                <a
-                  href={BOOK_PATH}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="mx-4 mt-2 block rounded-lg border border-gray-600 px-4 py-2 text-center text-sm font-medium text-white"
-                >
-                  Book 20 minutes
-                </a>
               </div>
             </div>
           </nav>

@@ -5,7 +5,7 @@ import { GITHUB_URL, HARBINGER_URL } from './constants'
 const points = [
   {
     title: 'Open source',
-    body: 'Apache 2.0 and MIT. Inspect every line and see exactly how each number is produced.',
+    body: 'Apache 2.0 and MIT, on open-source databases: LadybugDB, DuckDB and PostgreSQL. Read every line and see how each number is produced.',
     icon: (
       <path
         strokeLinecap="round"
@@ -28,8 +28,8 @@ const points = [
     ),
   },
   {
-    title: 'No lock-in',
-    body: 'Fork it and take it in-house whenever you want.',
+    title: 'No license to renew',
+    body: 'Host it yourself and it keeps running, whatever happens to any vendor, including us.',
     icon: (
       <path
         strokeLinecap="round"
@@ -49,17 +49,18 @@ export default function OpenSourceStrip() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
           <h2 className="font-heading mb-3 text-2xl font-bold text-white sm:text-3xl">
-            Open by default
+            Own your intelligence
           </h2>
           <p className="mx-auto max-w-2xl text-sm text-gray-400 sm:text-base">
-            RoboLedger is{' '}
+            Sovereign AI needs a knowledge layer you own, and for a finance team
+            it starts with the books. RoboLedger is{' '}
             <Link
               href="/open-source-accounting-software"
               className="text-primary-400 hover:text-primary-300 font-medium"
             >
               open source accounting software
             </Link>
-            , built so you're never trapped.
+            , down to the databases under it.
           </p>
         </div>
 

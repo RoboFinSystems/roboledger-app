@@ -49,13 +49,14 @@ export default function HeroSection() {
             </h1>
 
             <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-gray-300 sm:text-lg md:mt-8 md:text-2xl xl:mx-0 xl:mt-6 xl:text-xl">
-              Every number opens to the entries and the events behind it, your
-              whole group sits in one graph, and the code is yours to keep. Run
-              it yourself, or let us host it from $99 a month.{' '}
+              Reporting, planning and the close for one company or a whole
+              group, on the ledger you already run or on ours. Every number
+              opens to its entries.{' '}
               <span className="text-white">
-                Keep your books where they are today, in QuickBooks or your ERP,
-                or keep them on RoboLedger. Either way, your AI works from a
-                knowledge graph of them, in Claude, ChatGPT or any MCP client.
+                Your AI works from a knowledge graph of your books, in Claude,
+                ChatGPT or any MCP client. The code is yours to keep, with no
+                license to renew. Run it yourself, or let us host it from $99 a
+                month.
               </span>
             </p>
 
