@@ -70,13 +70,13 @@ describe('Header', () => {
     expect(hrefsOf('Open app')).toEqual([])
   })
 
-  it('offers Book 20 minutes to every visitor, desktop and mobile', () => {
+  it('leaves booking to the page: no Book 20 minutes in the header', () => {
     for (const session of [signedOut, signedIn]) {
       mockUseOptionalAuth.mockReturnValue(session)
       const { unmount } = render(<Header />)
       openMobileMenu()
 
-      expect(hrefsOf('Book 20 minutes')).toEqual(['/book', '/book'])
+      expect(hrefsOf('Book 20 minutes')).toEqual([])
       unmount()
     }
   })
