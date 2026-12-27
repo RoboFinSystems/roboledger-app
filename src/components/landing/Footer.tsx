@@ -33,7 +33,7 @@ export default function Footer() {
         width: 535,
         height: 250,
         alt: 'Sensiba SOC 2 Type 2 badge',
-        caption: 'SOC 2 Type II report (Security criteria)',
+        caption: 'SOC 2 Type II report',
         href: 'https://trust.robosystems.ai',
       }}
     />
