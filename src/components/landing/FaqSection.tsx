@@ -68,6 +68,18 @@ const faqs: { q: string; a: ReactNode }[] = [
         your cloud or on your own server. You keep the code and the data
         whatever happens to any vendor, including us. The app&apos;s own AI runs
         Claude through AWS Bedrock, and your data trains no one&apos;s model.
+        The managed platform has a SOC 2 Type II report on the Security
+        criteria, from Sensiba LLP, an independent auditor; it is available
+        under NDA through the{' '}
+        <a
+          href="https://trust.robosystems.ai"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary-400 hover:text-primary-300 font-medium"
+        >
+          Trust Center
+        </a>
+        .
       </>
     ),
   },
