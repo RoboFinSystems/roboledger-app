@@ -16,7 +16,7 @@ const TRUST_ROW = [
   'Every number traced to its entry',
   'Your cloud, your server, or ours',
   'Claude, ChatGPT or any MCP client',
-  'SOC 2 in progress',
+  'SOC 2 Type II report (Security)',
 ]
 
 export default function HeroSection() {
