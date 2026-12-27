@@ -126,7 +126,7 @@ export default function AgentSurface() {
           ))}
         </div>
 
-        <div className="mt-10 rounded-2xl border border-gray-800 bg-zinc-900/40 p-6 sm:p-8">
+        <div className="node-card mt-10 rounded-2xl border border-gray-800 bg-zinc-900/40 p-6 sm:p-8">
           <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-center">
             <div className="flex-1">
               <div className="mb-3 flex items-center gap-2">
