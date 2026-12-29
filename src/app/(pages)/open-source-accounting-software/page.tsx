@@ -174,8 +174,8 @@ export default function OpenSourceAccountingSoftwarePage() {
               Run it in your cloud, on your own server, or on the managed
               platform from $99 a month by card. Point its AI at the model you
               choose: Claude, ChatGPT or any MCP client, or, when you host it
-              yourself, an open-weight model on your own hardware. Our AI
-              doesn&apos;t train on your data.
+              yourself, an open-weight model on your own hardware. The
+              platform&apos;s own AI doesn&apos;t train on your data.
             </p>
             <ul className="list-disc space-y-2 pl-6">
               <li>
