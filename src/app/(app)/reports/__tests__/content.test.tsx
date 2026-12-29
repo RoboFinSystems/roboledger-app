@@ -83,9 +83,31 @@ describe('ReportsContent', () => {
     expect(mockListReports).toHaveBeenCalledWith('kg_mine', {
       lifecycle: 'CURRENT',
       entityId: null,
+      structures: true,
     })
     expect(screen.getByText('Filing')).toBeInTheDocument()
     expect(screen.getByText('Filed')).toBeInTheDocument()
+  })
+
+  it("shows each report's sections, which the list returns only when asked", async () => {
+    mockListReports.mockResolvedValue([
+      {
+        ...report('FY2025', 'filed'),
+        structures: [
+          { id: 'str_bs', name: 'Balance Sheet', blockType: 'balance_sheet' },
+          {
+            id: 'str_is',
+            name: 'Income Statement',
+            blockType: 'income_statement',
+          },
+        ],
+      },
+    ])
+    render(<ReportsContent />)
+
+    expect(await screen.findByText('Balance Sheet')).toBeInTheDocument()
+    expect(screen.getByText('Income')).toBeInTheDocument()
+    expect(mockListReports.mock.calls[0][1]).toMatchObject({ structures: true })
   })
 
   it("lists the subsidiary's own reports when it is in scope", async () => {
@@ -97,6 +119,7 @@ describe('ReportsContent', () => {
       expect(mockListReports).toHaveBeenCalledWith('kg_mine', {
         lifecycle: 'CURRENT',
         entityId: 'ent_sub',
+        structures: true,
       })
     )
     mockScope.mockReturnValue({ entityId: null })
@@ -117,6 +140,7 @@ describe('ReportsContent', () => {
     expect(mockListReports).toHaveBeenLastCalledWith('kg_mine', {
       lifecycle: 'ARCHIVED',
       entityId: null,
+      structures: true,
     })
     expect(screen.getAllByText('Archived').length).toBeGreaterThan(1)
   })

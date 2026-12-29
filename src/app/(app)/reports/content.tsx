@@ -105,9 +105,15 @@ const ReportsContent: FC = function () {
         if (!quiet) setIsLoading(true)
         setError(null)
 
+        // This table shows each report's sections, so it asks for them; the
+        // list leaves them out unless told to.
         const reportList = await clients.reports.listReports(
           currentGraph.graphId,
-          { lifecycle: view === 'archived' ? 'ARCHIVED' : 'CURRENT', entityId }
+          {
+            lifecycle: view === 'archived' ? 'ARCHIVED' : 'CURRENT',
+            entityId,
+            structures: true,
+          }
         )
         if (cancelled) return
 
