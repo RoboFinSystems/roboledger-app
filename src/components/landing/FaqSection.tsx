@@ -67,10 +67,10 @@ const faqs: { q: string; a: ReactNode }[] = [
         RoboSystems is open source (Apache 2.0 and MIT), so you can run it in
         your cloud or on your own server. You keep the code and the data
         whatever happens to any vendor, including us. The app&apos;s own AI runs
-        Claude through AWS Bedrock, and your data trains no one&apos;s model.
-        The managed platform has a SOC 2 Type II report on the Security
-        criteria, from Sensiba LLP, an independent auditor; it is available
-        under NDA through the{' '}
+        Claude through AWS Bedrock, and it doesn&apos;t train on your data. The
+        managed platform has a SOC 2 Type II report on the Security criteria,
+        from Sensiba LLP, an independent auditor; it is available under NDA
+        through the{' '}
         <a
           href="https://trust.robosystems.ai"
           target="_blank"

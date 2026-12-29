@@ -61,6 +61,9 @@ const RETIRED = [
   'cpa firm',
   'client you look after',
   'finance ai that ties to your books',
+  // The data line until 2026-12-29. It also promised for whatever chat client a
+  // user connects; the line is now that our own AI doesn't train on your data.
+  'trains no one',
 ]
 
 // Retired from what a visitor reads, but fair to name in a comment that explains the
