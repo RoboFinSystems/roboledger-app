@@ -1,3 +1,4 @@
+import { readJsonBody } from '@/lib/request-body'
 import type { NextRequest } from 'next/server'
 import { fetchArtifact } from './upstream'
 import { allowedHolonUrl, MAX_HOLON_BYTES } from './validate'
@@ -19,6 +20,9 @@ import { allowedHolonUrl, MAX_HOLON_BYTES } from './validate'
  * is capped while streaming; and the response is typed by the artifact suffix
  * and served inert. The presigned signature remains the caller's capability.
  */
+
+/** The request is one presigned URL, a few kilobytes with its token. */
+const MAX_REQUEST_BYTES = 16 * 1024
 
 /** Headers on every response from this route, success or refusal. */
 const INERT_HEADERS = {
@@ -88,12 +92,13 @@ export async function POST(req: NextRequest) {
     return jsonError('Bearer Authorization header required', 401)
   }
 
-  let body: { url?: unknown }
-  try {
-    body = (await req.json()) as { url?: unknown }
-  } catch {
-    return jsonError('Invalid request body', 400)
+  const read = await readJsonBody(req, MAX_REQUEST_BYTES)
+  if (!read.ok) {
+    return read.reason === 'too_large'
+      ? jsonError('Request too large', 413)
+      : jsonError('Invalid request body', 400)
   }
+  const body = read.body as { url?: unknown } | null
 
   if (typeof body?.url !== 'string' || !body.url) {
     return jsonError('Missing url', 400)

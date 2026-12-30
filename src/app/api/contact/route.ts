@@ -1,4 +1,5 @@
 import { contactRateLimiter } from '@/lib/rate-limiter'
+import { readJsonBody } from '@/lib/request-body'
 import { snsService } from '@/lib/sns'
 import {
   getClientIp,
@@ -33,7 +34,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const body = await request.json()
+    const read = await readJsonBody(request)
+    if (!read.ok && read.reason === 'too_large') {
+      return NextResponse.json(
+        { error: 'Request too large', code: 'REQUEST_TOO_LARGE' },
+        { status: 413 }
+      )
+    }
+    if (!read.ok || !read.body || typeof read.body !== 'object') {
+      return NextResponse.json(
+        { error: 'Invalid request body', code: 'INVALID_BODY' },
+        { status: 400 }
+      )
+    }
+    const body = read.body
 
     // Verify CAPTCHA if required
     if (isCaptchaRequired()) {
