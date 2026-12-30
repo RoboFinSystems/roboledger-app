@@ -714,6 +714,49 @@ describe('EventBlockDetailModal — a line that pays an open item', () => {
   })
 })
 
+describe('EventBlockDetailModal — unlinking a settlement', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockGetAccountTree.mockResolvedValue({ roots: [] })
+    mockGetFlowCandidates.mockResolvedValue(flowRows)
+    mockGetDischargeCandidates.mockResolvedValue(null)
+    mockUpdateEventBlock.mockResolvedValue({})
+  })
+
+  it.each(['classified', 'committed', 'fulfilled'])(
+    'clears what a %s payment settles and reads it again',
+    async (status) => {
+      mockGetEventBlock.mockResolvedValue(
+        bankEvent({ status, dischargesEventId: 'evt_bill' })
+      )
+      renderModal()
+      fireEvent.click(await screen.findByText('Unlink'))
+      await waitFor(() =>
+        expect(mockUpdateEventBlock).toHaveBeenCalledWith('kg_test', {
+          event_id: 'evt_bank',
+          discharge_allocations: [],
+        })
+      )
+      await waitFor(() => expect(mockGetEventBlock).toHaveBeenCalledTimes(2))
+    }
+  )
+
+  it.each([
+    { status: 'committed', dischargesEventId: null },
+    { status: 'voided', dischargesEventId: 'evt_bill' },
+    {
+      status: 'fulfilled',
+      source: 'quickbooks',
+      dischargesEventId: 'evt_bill',
+    },
+  ])('offers nothing to unlink on %o', async (overrides) => {
+    mockGetEventBlock.mockResolvedValue(bankEvent(overrides))
+    renderModal()
+    await screen.findByText('Staples (card)')
+    expect(screen.queryByText('Unlink')).not.toBeInTheDocument()
+  })
+})
+
 describe('EventBlockDetailModal — the flow', () => {
   beforeEach(() => {
     vi.clearAllMocks()

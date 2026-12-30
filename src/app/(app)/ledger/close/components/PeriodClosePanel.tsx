@@ -85,6 +85,8 @@ const BLOCKER_MESSAGES: Record<string, string> = {
     "An account a schedule carries a balance on (a prepaid, accumulated depreciation, an asset's cost, a loan) holds a different amount at the month end than its schedules say. Open Reconciliations to see both sides, then post a correcting entry or correct the schedule. A balance from before the schedules existed needs a schedule of its own, or a schedule reconciliation the close waits on.",
   unmapped_accounts:
     'An account with postings has no mapping to a reporting concept, so its balances are in no statement. Open Chart of Accounts, map each account named below, then close. Nothing closes over this.',
+  settlements_off_account:
+    'A payment settles a bill or an invoice but posted to another account, so the amount is counted twice. In the Inbox, open the payment and unlink what it settles, or correct the account it posted to, then close. Nothing closes over this.',
   entity_open:
     "This is the group's close: every company the month consolidates closes it first.",
   adjustments_unposted:

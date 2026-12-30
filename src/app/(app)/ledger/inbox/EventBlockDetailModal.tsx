@@ -141,7 +141,7 @@ const formatCurrency = (
   }).format(cents / 100)
 }
 
-type Action = 'preview' | 'approve' | 'reject' | 'classify' | 'retag'
+type Action = 'preview' | 'approve' | 'reject' | 'classify' | 'retag' | 'unlink'
 
 const stringOf = (value: unknown): string =>
   typeof value === 'string' ? value : ''
@@ -520,6 +520,27 @@ const EventBlockDetailModal: FC<Props> = function ({
     }
   }, [event, graphId, flowQname, loadEvent])
 
+  // Clears what the event settles, posted or not, closed month included: the
+  // bill or invoice is open again. An empty list clears a single link too.
+  const handleUnlink = useCallback(async () => {
+    if (!event) return
+    setError(null)
+    setActionInFlight('unlink')
+    try {
+      await clients.ledger.updateEventBlock(graphId, {
+        event_id: event.id,
+        discharge_allocations: [],
+      })
+      await loadEvent()
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      setError(friendlyError(message))
+      setFailedAction('unlink')
+    } finally {
+      setActionInFlight(null)
+    }
+  }, [event, graphId, loadEvent])
+
   const handleReject = useCallback(async () => {
     if (!event) return
     setError(null)
@@ -545,10 +566,17 @@ const EventBlockDetailModal: FC<Props> = function ({
     approve: handleApprove,
     classify: handleClassify,
     retag: handleRetag,
+    unlink: handleUnlink,
     reject: handleReject,
   }
 
   const entries = journalEntries(event?.metadata)
+
+  // QuickBooks says what its own payments settle; those are changed there.
+  const canUnlink =
+    !!event?.dischargesEventId &&
+    event.source !== 'quickbooks' &&
+    !['voided', 'superseded'].includes(event.status)
 
   const isTerminal =
     event && ['voided', 'fulfilled', 'superseded'].includes(event.status)
@@ -825,6 +853,27 @@ const EventBlockDetailModal: FC<Props> = function ({
                 disabled={actionInFlight !== null}
                 onChange={setSettlement}
               />
+            )}
+
+            {canUnlink && (
+              <div className="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                <h4 className="font-heading text-sm font-bold text-gray-900 dark:text-white">
+                  Settles a bill or invoice
+                </h4>
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                  Unlink it if this payment was for something else. The bill or
+                  invoice is open again; the entry does not change.
+                </p>
+                <Button
+                  size="xs"
+                  color="light"
+                  className="mt-2"
+                  onClick={handleUnlink}
+                  disabled={actionInFlight !== null}
+                >
+                  {actionInFlight === 'unlink' ? 'Unlinking…' : 'Unlink'}
+                </Button>
+              </div>
             )}
 
             {/* A posted bank line: the account is fixed, the flow can move */}
