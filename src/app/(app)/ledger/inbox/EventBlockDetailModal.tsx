@@ -169,6 +169,7 @@ const EventBlockDetailModal: FC<Props> = function ({
   // Bank-feed classification: the account the line posts against. Seeded
   // from an earlier classification, then the feed's suggestion.
   const [accounts, setAccounts] = useState<AccountOption[] | null>(null)
+  const [accountsFailed, setAccountsFailed] = useState(false)
   const [classifiedElementId, setClassifiedElementId] = useState('')
   // The flow: a second classification beside the account, overriding the
   // account's default on the cash flow and equity statements. '' keeps the
@@ -245,6 +246,8 @@ const EventBlockDetailModal: FC<Props> = function ({
     setClassifiedElementId(prior || suggestedElementId)
     setRememberChoice(null)
     setSeparateTransaction(false)
+    setAccounts(null)
+    setAccountsFailed(false)
     let cancelled = false
     clients.ledger
       .getAccountTree(graphId, { entityId })
@@ -264,6 +267,9 @@ const EventBlockDetailModal: FC<Props> = function ({
         if (cancelled) return
         console.error('Error loading chart of accounts:', err)
         setAccounts([])
+        setAccountsFailed(true)
+        // Nothing can be shown as chosen, so nothing is.
+        setClassifiedElementId('')
       })
     return () => {
       cancelled = true
@@ -356,6 +362,9 @@ const EventBlockDetailModal: FC<Props> = function ({
     passesOverOpenItem,
     separateTransaction,
   ])
+
+  // Until the chart loads, the form cannot show the account it would post to.
+  const chartPending = isClassifiable && !hasSplit && accounts === null
 
   const needsSeparateWord = passesOverOpenItem && !separateTransaction
 
@@ -739,6 +748,12 @@ const EventBlockDetailModal: FC<Props> = function ({
                         </option>
                       ))}
                     </Select>
+                    {accountsFailed && (
+                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                        The chart of accounts did not load. Close this line and
+                        open it again to classify it.
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {suggestedAccountName
                         ? `Suggested: ${suggestedAccountName}` +
@@ -1151,7 +1166,11 @@ const EventBlockDetailModal: FC<Props> = function ({
               <Button
                 color="light"
                 onClick={handleClassify}
-                disabled={actionInFlight !== null || !classificationPatch}
+                disabled={
+                  actionInFlight !== null ||
+                  chartPending ||
+                  !classificationPatch
+                }
                 title="Record the account without posting"
               >
                 <HiTag className="mr-2 h-4 w-4" />
@@ -1162,7 +1181,7 @@ const EventBlockDetailModal: FC<Props> = function ({
               <Button
                 color="success"
                 onClick={handleApprove}
-                disabled={actionInFlight !== null}
+                disabled={actionInFlight !== null || chartPending}
               >
                 <HiCheck className="mr-2 h-4 w-4" />
                 {actionInFlight === 'approve' ? 'Approving…' : 'Approve'}

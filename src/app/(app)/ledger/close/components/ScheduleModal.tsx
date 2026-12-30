@@ -453,6 +453,19 @@ export const ScheduleModal: FC<ScheduleModalProps> = ({
           : []),
       ])
     )
+    // A rebuild replaces the stored template whole, so what the form does not
+    // show (auto-reversal, dimension members, hand-set loan legs) goes back
+    // as it was read.
+    const { legs: storedLegs, ...storedTemplate } =
+      editing?.mechanics.entry_template ?? {}
+    const loaded = editing ? formFromEditing(editing) : null
+    const keepsLegs =
+      !!storedLegs?.length &&
+      loaded?.method === method &&
+      loaded.debitElementId === debitElementId &&
+      loaded.creditElementId === creditElementId &&
+      loaded.loan.noteElementId === loan.noteElementId &&
+      loaded.loan.settlement === loan.settlement
     return {
       name: name.trim(),
       element_ids: elementIds,
@@ -460,17 +473,20 @@ export const ScheduleModal: FC<ScheduleModalProps> = ({
       period_end: periodEnd,
       ...(isStraight ? { monthly_amount: monthlyCents } : {}),
       entry_template: {
+        ...storedTemplate,
         debit_element_id: debitElementId,
         credit_element_id: creditElementId,
         entry_type: entryType,
         memo_template: memoTemplate.trim(),
         ...(isLoan
           ? {
-              legs: loanLegs(loan.settlement, {
-                interestElementId: debitElementId,
-                creditElementId,
-                noteElementId: loan.noteElementId,
-              }),
+              legs: keepsLegs
+                ? storedLegs
+                : loanLegs(loan.settlement, {
+                    interestElementId: debitElementId,
+                    creditElementId,
+                    noteElementId: loan.noteElementId,
+                  }),
             }
           : {}),
       },
@@ -487,6 +503,7 @@ export const ScheduleModal: FC<ScheduleModalProps> = ({
       },
     }
   }, [
+    editing,
     isLoan,
     isCustom,
     isStraight,

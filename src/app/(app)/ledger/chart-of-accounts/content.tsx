@@ -538,15 +538,15 @@ const ChartOfAccountsContent: FC = function () {
     }
 
     let cancelled = false
-    // Element ids are per-graph rows, so a cached candidate list from another
-    // graph must not be reused — mapping a concept from it would write a
-    // foreign to_element_id.
-    setRsGaapElements([])
     // A switch drops the previous entity's mapping at once, so nothing acts on
     // it while this entity's list loads; a reload keeps it on screen.
     const scopeKey = `${currentGraph.graphId}:${entityId}`
     if (loadedScopeRef.current !== scopeKey) {
       loadedScopeRef.current = scopeKey
+      // Element ids are per-graph rows, so a cached candidate list from another
+      // graph must not be reused — mapping a concept from it would write a
+      // foreign to_element_id. A reload of the same chart keeps it.
+      setRsGaapElements([])
       setNotice(null)
       setChart(null)
       setEditor(null)
@@ -709,7 +709,7 @@ const ChartOfAccountsContent: FC = function () {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rsGaapElements intentionally excluded to avoid re-fetching
-  }, [currentGraph, entityId, selectedMappingId])
+  }, [currentGraph, entityId, selectedMappingId, reloadKey])
 
   // Build GAAP lookup from mapping associations, keyed by from_element_id.
   // Mapping is CoA → rs-gaap only. Legacy fac:* associations are skipped so

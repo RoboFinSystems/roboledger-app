@@ -818,4 +818,21 @@ describe('ScheduleModal — edit', () => {
     )
     expect(saveButton()).not.toBeDisabled()
   })
+
+  it('sends back what the form does not show: auto-reversal and members', async () => {
+    const editing = straightLineEditing()
+    Object.assign(editing.mechanics.entry_template, {
+      auto_reverse: true,
+      dimension_ids: ['dim_ops'],
+    })
+    renderModal(vi.fn(), vi.fn(), null, editing)
+    await waitForAccounts()
+    change(/^name$/i, 'Renamed')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(mockRebuildSchedule).toHaveBeenCalledTimes(1))
+    expect(mockRebuildSchedule.mock.calls[0][2].entry_template).toMatchObject({
+      auto_reverse: true,
+      dimension_ids: ['dim_ops'],
+    })
+  })
 })

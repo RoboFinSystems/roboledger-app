@@ -34,6 +34,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HiLink, HiPlus } from 'react-icons/hi'
 
 import DocsLink from '@/components/DocsLink'
+import { quickBooksMode } from '../ledger/journal/entryActions'
 import ConnectionCard, {
   DISCONNECTING_PROVIDERS,
   PROVIDER_LABELS,
@@ -376,14 +377,16 @@ export default function ModernConnectionsContent() {
     void loadConnections()
   }, [showSuccess, closeMarketplace, loadConnections])
 
-  // A synced ledger keeps the group parent's books, whatever its sync state:
-  // a bank feed then connects for a subsidiary.
+  // While a connected ledger keeps the group parent's books, whatever its
+  // sync state, a bank feed connects for a subsidiary. The API says which row
+  // keeps them: a sign-in started and abandoned does not.
   const parentKept = useMemo(
     () =>
-      connections.some((c) =>
-        ['quickbooks', 'netsuite'].includes(c.provider.toLowerCase())
-      ),
-    [connections]
+      quickBooksMode(connections, {
+        entityId: null,
+        parentId: parent?.id ?? null,
+      }) !== 'none',
+    [connections, parent?.id]
   )
 
   // A connection left `pending_oauth` (the user closed the provider's
