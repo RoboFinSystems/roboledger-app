@@ -61,7 +61,7 @@ describe('FeedEntityField', () => {
       />
     )
     expect(screen.getByRole('note')).toHaveTextContent(
-      /QuickBooks keeps Harbor Holdings’s books/
+      /A connected ledger keeps Harbor Holdings’s books/
     )
   })
 
@@ -79,7 +79,7 @@ describe('FeedEntityField', () => {
     const options = screen.getAllByRole('option') as HTMLOptionElement[]
     expect(options.map((o) => o.value)).toEqual(['ent_parent', 'ent_sub'])
     expect(options[0].disabled).toBe(true)
-    expect(options[0]).toHaveTextContent('(QuickBooks keeps its books)')
+    expect(options[0]).toHaveTextContent('(a connected ledger keeps its books)')
     expect(options[1].disabled).toBe(false)
 
     fireEvent.change(screen.getByLabelText('Company'), {

@@ -131,6 +131,11 @@ vi.mock('../components/DeleteConnectionModal', () => ({
   default: ({ show, onConfirm }: any) =>
     show ? <button onClick={() => onConfirm('sever')}>sever</button> : null,
 }))
+vi.mock('../components/PlaidLinkSetup', () => ({
+  default: ({ parentKept }: any) => (
+    <button disabled={parentKept}>Connect a bank</button>
+  ),
+}))
 vi.mock('../components/QuickBooksSetupForm', () => ({ default: () => null }))
 vi.mock('../components/MercurySetupForm', () => ({
   default: () => null,
@@ -370,5 +375,50 @@ describe('Connection Marketplace', () => {
     expect(
       screen.getByText(/registers itself through the API/)
     ).toBeInTheDocument()
+  })
+})
+
+describe('a bank for the parent beside a QuickBooks connection', () => {
+  const connectButton = async (keepsBooks: boolean) => {
+    mockListBankAccounts.mockResolvedValue({ total: 0, accounts: [] })
+    mockListConnections.mockResolvedValue({
+      data: [
+        {
+          connection_id: 'conn_1',
+          provider: 'quickbooks',
+          status: keepsBooks ? 'connected' : 'pending_oauth',
+          keeps_books: keepsBooks,
+          last_sync: null,
+        },
+      ],
+      response: { status: 200 },
+    })
+    mockGetConnectionOptions.mockResolvedValue({
+      data: {
+        providers: [
+          {
+            provider: 'plaid',
+            display_name: 'Bank',
+            description: '',
+            auth_type: 'link',
+            data_types: [],
+          },
+        ],
+      },
+      response: { status: 200 },
+    })
+    render(<ConnectionsContent />)
+    await screen.findByText('conn_1')
+    fireEvent.click(screen.getByRole('button', { name: 'Add Connection' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect' }))
+    return screen.findByRole('button', { name: 'Connect a bank' })
+  }
+
+  it('is held while QuickBooks keeps the books', async () => {
+    expect(await connectButton(true)).toBeDisabled()
+  })
+
+  it('is open when the QuickBooks sign-in was never finished', async () => {
+    expect(await connectButton(false)).toBeEnabled()
   })
 })

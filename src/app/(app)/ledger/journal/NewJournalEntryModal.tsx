@@ -5,7 +5,10 @@ import { useEntityScope } from '@/lib/entity-scope'
 import { friendlyError } from '@/lib/ledger/errors'
 import { useFlowCandidates } from '@/lib/ledger/flows'
 import { formatDollars } from '@/lib/ledger/formatters'
-import type { AdjustmentKind } from '@robosystems/client/clients'
+import type {
+  AdjustmentKind,
+  CreateJournalEntryOptions,
+} from '@robosystems/client/clients'
 import { clients } from '@robosystems/core'
 import {
   Alert,
@@ -18,7 +21,7 @@ import {
   Select,
   TextInput,
 } from '@robosystems/core/ui'
-import { type FC, useCallback, useEffect, useState } from 'react'
+import { type FC, useCallback, useEffect, useRef, useState } from 'react'
 import { HiPlus, HiTrash } from 'react-icons/hi'
 
 interface AccountOption {
@@ -73,13 +76,15 @@ interface NewJournalEntryModalProps {
   draft?: EditableDraft | null
 }
 
+const newId = (): string =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `id_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+
 const newLine = (
   fields: Partial<Omit<LineItemDraft, '_id'>> = {}
 ): LineItemDraft => ({
-  _id:
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `line_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+  _id: newId(),
   elementId: '',
   debit: '',
   credit: '',
@@ -193,6 +198,11 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
   // The rows a line may be tagged with, from the entity's own statement.
   const { flows, flowsFailed } = useFlowCandidates(graphId, entityId, open)
 
+  // The key of the last create that did not come back as a success. The same
+  // entry sent again carries it, so one that was written but whose answer was
+  // lost is not booked twice; a changed entry gets a key of its own.
+  const unansweredRef = useRef<{ body: string; key: string } | null>(null)
+
   useEffect(() => {
     setDraftRetracted(false)
     const eventId = open ? draft?.triggeredByEventId : null
@@ -259,6 +269,8 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
   // Reset state every time the modal opens, from the draft when editing.
   useEffect(() => {
     if (!open) return
+    // The same lines typed into a form opened again are a new entry.
+    unansweredRef.current = null
     setSubmitError(null)
     setStatus('draft')
     setAdjustmentKind('manual')
@@ -384,7 +396,7 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
         onClose()
         return
       }
-      await clients.ledger.createJournalEntry(graphId, {
+      const entry: CreateJournalEntryOptions = {
         entityId,
         postingDate,
         memo: memo.trim(),
@@ -404,7 +416,16 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
               adjustsEntityId: adjustsEntityId || null,
             }
           : {}),
+      }
+      const body = JSON.stringify([graphId, entry])
+      if (unansweredRef.current?.body !== body) {
+        unansweredRef.current = { body, key: newId() }
+      }
+      await clients.ledger.createJournalEntry(graphId, {
+        ...entry,
+        idempotencyKey: unansweredRef.current.key,
       })
+      unansweredRef.current = null
       onCreated?.()
       onClose()
     } catch (err) {

@@ -664,3 +664,65 @@ describe('NewJournalEntryModal', () => {
     })
   })
 })
+
+describe('sending an entry again after an unclear failure', () => {
+  const keys = () =>
+    mockCreateJournalEntry.mock.calls.map((call) => call[1].idempotencyKey)
+
+  beforeEach(() => {
+    mockListAccounts.mockResolvedValue(ACCOUNTS)
+    mockGetFlowCandidates.mockResolvedValue([])
+    mockScope.mockReturnValue({ entities: [] })
+    mockCreateJournalEntry.mockReset()
+    mockCreateJournalEntry
+      .mockRejectedValueOnce(new Error('The operation timed out'))
+      .mockResolvedValue({ id: 'evt_1' })
+  })
+
+  const failOnce = async () => {
+    renderModal()
+    await fillBalancedEntry()
+    fireEvent.click(submitButton())
+    await screen.findByRole('alert')
+    await waitFor(() => expect(submitButton()).not.toBeDisabled())
+  }
+
+  it('carries the same key, so the entry is not booked twice', async () => {
+    await failOnce()
+    fireEvent.click(submitButton())
+    await waitFor(() => expect(keys()).toHaveLength(2))
+    expect(keys()[0]).toBeTruthy()
+    expect(keys()[1]).toBe(keys()[0])
+  })
+
+  it('gets a key of its own in a form opened again', async () => {
+    const form = (open: boolean) => (
+      <NewJournalEntryModal
+        graphId="kg_test"
+        open={open}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />
+    )
+    const { rerender } = render(form(true))
+    await fillBalancedEntry()
+    fireEvent.click(submitButton())
+    await screen.findByRole('alert')
+    rerender(form(false))
+    rerender(form(true))
+    await fillBalancedEntry()
+    fireEvent.click(submitButton())
+    await waitFor(() => expect(keys()).toHaveLength(2))
+    expect(keys()[1]).not.toBe(keys()[0])
+  })
+
+  it('gets a key of its own once the entry changes', async () => {
+    await failOnce()
+    fireEvent.change(screen.getByLabelText(/memo/i), {
+      target: { value: 'Another entry' },
+    })
+    fireEvent.click(submitButton())
+    await waitFor(() => expect(keys()).toHaveLength(2))
+    expect(keys()[1]).not.toBe(keys()[0])
+  })
+})

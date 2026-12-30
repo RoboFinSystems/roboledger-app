@@ -79,9 +79,9 @@ export default function FeedEntityField({
     if (!parentKept || entities.length === 0) return null
     return (
       <p className="text-sm text-gray-600 dark:text-gray-400" role="note">
-        QuickBooks keeps {entities[0].name}&rsquo;s books, so a bank cannot
-        connect for it. Add a subsidiary under Entities to connect a bank for
-        that company.
+        A connected ledger keeps {entities[0].name}&rsquo;s books, so a bank
+        cannot connect for it. Add a subsidiary under Entities to connect a bank
+        for that company.
       </p>
     )
   }
@@ -102,7 +102,9 @@ export default function FeedEntityField({
           >
             {' '.repeat(hierarchyDepth(row, entities) * 2)}
             {row.name}
-            {parentKept && row.isParent ? ' (QuickBooks keeps its books)' : ''}
+            {parentKept && row.isParent
+              ? ' (a connected ledger keeps its books)'
+              : ''}
           </option>
         ))}
       </Select>

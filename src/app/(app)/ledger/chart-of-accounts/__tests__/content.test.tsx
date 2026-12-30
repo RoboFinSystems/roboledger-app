@@ -463,4 +463,47 @@ describe('editing the chart', () => {
     expect(screen.queryByText('Add account')).toBeNull()
     expect(screen.queryByLabelText('Edit Rent')).toBeNull()
   })
+
+  describe('mapping after an edit', () => {
+    beforeEach(() => {
+      mockListMappings.mockResolvedValue([{ id: 'map_1', name: 'Book' }])
+      mockGetMapping.mockResolvedValue({ associations: [] })
+      mockGetMappingCandidates.mockImplementation(
+        async (_g: any, cls: string) =>
+          cls === 'expense'
+            ? [
+                {
+                  id: 'rs_rent',
+                  name: 'Rent expense concept',
+                  qname: 'rs-gaap:Rent',
+                  trait: 'expense',
+                },
+              ]
+            : []
+      )
+    })
+    it('offers concepts before an edit', async () => {
+      render(<ChartOfAccountsContent />)
+      fireEvent.click(await screen.findByText('Show mappings'))
+      fireEvent.click(await screen.findByText('Unmapped'))
+      expect(
+        await screen.findByText('Rent expense concept')
+      ).toBeInTheDocument()
+    })
+    it('still offers concepts after an account edit', async () => {
+      render(<ChartOfAccountsContent />)
+      fireEvent.click(await screen.findByLabelText('Edit Rent'))
+      fireEvent.change(await screen.findByLabelText('Name'), {
+        target: { value: 'Office rent' },
+      })
+      fireEvent.click(screen.getByText('Save'))
+      await screen.findByText('Saved Office rent.')
+      await waitFor(() => expect(mockGetAccountTree).toHaveBeenCalledTimes(2))
+      fireEvent.click(await screen.findByText('Show mappings'))
+      fireEvent.click(await screen.findByText('Unmapped'))
+      expect(
+        await screen.findByText('Rent expense concept')
+      ).toBeInTheDocument()
+    })
+  })
 })

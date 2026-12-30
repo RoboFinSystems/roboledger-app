@@ -315,13 +315,49 @@ describe('EventBlockDetailModal — bank-feed classification', () => {
       bankEvent({ metadata: { connection_id: 'conn_1' } })
     )
     renderModal()
-    await screen.findByLabelText('Post to account')
+    await screen.findByText('Choose an account…')
     fireEvent.click(screen.getByText('Approve'))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Choose the account'
     )
     expect(mockUpdateEventBlock).not.toHaveBeenCalled()
+  })
+
+  describe('an account the form cannot show', () => {
+    const classifiedEarlier = () =>
+      bankEvent({
+        status: 'classified',
+        metadata: {
+          classified_element_id: 'elem_expenses',
+          suggested_element_id: 'elem_office',
+          suggested_account_name: 'Office supplies & equipment',
+        },
+      })
+
+    it('is not posted when the chart fails to load', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockGetEventBlock.mockResolvedValue(classifiedEarlier())
+      mockGetAccountTree.mockRejectedValue(new Error('503'))
+      renderModal()
+      expect(
+        await screen.findByText(/chart of accounts did not load/)
+      ).toBeInTheDocument()
+      fireEvent.click(screen.getByText('Approve'))
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Choose the account'
+      )
+      expect(mockUpdateEventBlock).not.toHaveBeenCalled()
+    })
+
+    it('holds Approve and Classify while the chart loads', async () => {
+      mockGetEventBlock.mockResolvedValue(classifiedEarlier())
+      mockGetAccountTree.mockReturnValue(new Promise(() => {}))
+      renderModal()
+      await screen.findByText('Loading chart of accounts…')
+      expect(screen.getByText('Approve').closest('button')).toBeDisabled()
+      expect(screen.getByText('Classify').closest('button')).toBeDisabled()
+    })
   })
 
   it('classify records the choice without posting', async () => {

@@ -428,6 +428,16 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
     }
   }, [selectedPeriod, loadCloseStatus, loadDrafts, periodVersion])
 
+  // For a write that lands after the selection has moved: it reloads the month
+  // on screen, not the one it was made for.
+  const reloadSelected = useRef<() => void>(() => {})
+  useEffect(() => {
+    reloadSelected.current = () => {
+      void loadCloseStatus()
+      void loadDrafts()
+    }
+  }, [loadCloseStatus, loadDrafts])
+
   // ── Actions ──────────────────────────────────────────────────────────
   const handleCreateEntry = useCallback(
     async (structureId: string) => {
@@ -444,8 +454,10 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
           end
         )
         onEntryCreated?.()
-        await loadCloseStatus()
-        await loadDrafts()
+        // The draft settles the month's schedule obligation, which the
+        // calendar counts as a blocker.
+        void refreshCalendar()
+        reloadSelected.current()
       } catch (err) {
         console.error('Error creating closing entry:', err)
         setError('Failed to create closing entry.')
@@ -453,15 +465,14 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
         setCreatingEntry(null)
       }
     },
-    [graphId, selectedPeriod, onEntryCreated, loadCloseStatus, loadDrafts]
+    [graphId, selectedPeriod, onEntryCreated, refreshCalendar]
   )
 
   const handleConsolidationDrafted = useCallback(() => {
     onEntryCreated?.()
     void refreshCalendar()
-    void loadCloseStatus()
-    void loadDrafts()
-  }, [onEntryCreated, refreshCalendar, loadCloseStatus, loadDrafts])
+    reloadSelected.current()
+  }, [onEntryCreated, refreshCalendar])
 
   const handleClosePeriod = useCallback(async () => {
     if (!selectedPeriod) return
@@ -477,6 +488,7 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
         allowUnexplainedResiduals,
         allowHeldBankLines,
       })
+      calendarSeq.current += 1
       setCalendar(result.fiscalCalendar)
       // Show what the close did — the close is the act that stamps the
       // month's statements, so an invisible success reads as "nothing
@@ -557,6 +569,7 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
         null,
         { entityId }
       )
+      calendarSeq.current += 1
       setCalendar(newCal)
       setSelectedPeriod(reopenTarget)
       setPeriodVersion((v) => v + 1)
