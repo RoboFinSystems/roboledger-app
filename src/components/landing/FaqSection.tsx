@@ -54,7 +54,9 @@ const faqs: { q: string; a: ReactNode }[] = [
         opening balance sheet and come in through a bank feed or the API.
         Reading, analysis, and planning write nothing back; approved entries go
         back to QuickBooks only when you post them. With Shadow on, RoboLedger
-        only reads QuickBooks and writes nothing back.
+        only reads QuickBooks and writes nothing back. If every company in a
+        group keeps its books in another ledger, the group is read combined, and
+        no consolidating entries are drafted here.
       </>
     ),
   },
@@ -124,8 +126,9 @@ const faqs: { q: string; a: ReactNode }[] = [
     q: 'Are there things my AI assistant can do that the app cannot?',
     a: (
       <>
-        Yes, deliberately. Every write operation in RoboLedger becomes an MCP
-        tool the day it ships, while screens follow where they earn their place.
+        Yes, deliberately. Most of what RoboLedger can write is an MCP tool the
+        day it ships, while screens follow where they earn their place. Sharing
+        or filing a report works the other way: a person does it, in the app.
         Authoring a forecast scenario and defining a new metric run from Claude,
         ChatGPT or any MCP client today without a dedicated form in the app. A
         new posting rule is written by your AI too, and waits in Posting Rules

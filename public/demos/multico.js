@@ -35,7 +35,7 @@ const COS = [
     flag: '',
   },
 ]
-const Q = 'Which of my clients needs attention this month?'
+const Q = 'Which of my companies needs attention this month?'
 const A = [
   ['', 'Two of three. '],
   [
@@ -61,7 +61,7 @@ const html = `
   </div>
 </div>
 <div class="card snap" id="snap">
-  <div class="sh">${tile(34, 9)}<b>Client snapshot</b><span>latest fiscal year, from each company's own books</span></div>
+  <div class="sh">${tile(34, 9)}<b>Company snapshot</b><span>latest fiscal year, from each company's own books</span></div>
   <table>
     <tr><th>Company</th><th class="n">Revenue</th><th class="n">Gross margin</th><th class="n">Net income</th><th class="n">Cash</th></tr>
     ${COS.map((c, i) => `<tr id="r${i}"><td>${c.id}</td><td class="n">${c.rev}</td><td class="n">${c.gm}</td><td class="n" id="ni${i}">${c.ni}</td><td class="n" id="ca${i}">${c.cash}</td></tr>`).join('')}

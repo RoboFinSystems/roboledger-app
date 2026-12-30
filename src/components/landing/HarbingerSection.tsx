@@ -16,7 +16,7 @@ import FindATime from './FindATime'
 const points = [
   {
     title: 'The knowledge graph we build',
-    body: 'Your ledger, mapped so every number traces to its entry, with workspaces beside the books where your agents add their own structure. One other source (a workbook, or numbers from another system) is captured beside the books in the same reporting concepts, and at the top of the price range a further source is modelled from your own schema as a graph of its own.',
+    body: 'Your ledger, mapped so every number traces to its entry, with workspaces beside the books where your agents add their own structure. One other source (a workbook, or numbers from another system) is captured beside the books in the same reporting concepts, and a further source, modelled from your own schema as a graph of its own, is a larger scope, quoted on a call.',
   },
   {
     title: 'Working workflows',

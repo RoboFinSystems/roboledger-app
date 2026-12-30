@@ -53,7 +53,7 @@ const books = [
 const takeaways = [
   {
     title: 'Reports',
-    body: 'Download as holon, Tavi or XBRL 2.1 files. The holon is the complete one.',
+    body: 'Download as Excel, DataBook, holon, Tavi or XBRL 2.1 files. The holon is the complete one.',
   },
   {
     title: 'Ledger records',

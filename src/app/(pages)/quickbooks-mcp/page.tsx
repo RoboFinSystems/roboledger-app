@@ -57,7 +57,7 @@ const capabilities = [
   },
   {
     title: 'Plan',
-    body: 'Project scenarios like hiring or a new contract month by month from your actuals. A forecast is calculated, not generated.',
+    body: 'Project scenarios like hiring or a new contract month by month from your actuals, starting from a closed month. A forecast is calculated, not generated.',
   },
   {
     title: 'Compare',
