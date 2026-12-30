@@ -695,6 +695,27 @@ describe('sending an entry again after an unclear failure', () => {
     expect(keys()[1]).toBe(keys()[0])
   })
 
+  it('gets a key of its own in a form opened again', async () => {
+    const form = (open: boolean) => (
+      <NewJournalEntryModal
+        graphId="kg_test"
+        open={open}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+      />
+    )
+    const { rerender } = render(form(true))
+    await fillBalancedEntry()
+    fireEvent.click(submitButton())
+    await screen.findByRole('alert')
+    rerender(form(false))
+    rerender(form(true))
+    await fillBalancedEntry()
+    fireEvent.click(submitButton())
+    await waitFor(() => expect(keys()).toHaveLength(2))
+    expect(keys()[1]).not.toBe(keys()[0])
+  })
+
   it('gets a key of its own once the entry changes', async () => {
     await failOnce()
     fireEvent.change(screen.getByLabelText(/memo/i), {

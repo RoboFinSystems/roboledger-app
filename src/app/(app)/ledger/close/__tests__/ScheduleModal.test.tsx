@@ -742,69 +742,71 @@ describe('ScheduleModal — edit', () => {
     expect(screen.getByLabelText(/monthly amount/i)).toHaveValue(125)
   })
 
-  it('loads a loan back with its terms and settlement', async () => {
-    renderModal(vi.fn(), vi.fn(), null, {
-      structureId: 'struct_l',
-      name: 'Line of credit',
-      mechanics: {
-        kind: 'closing_entry_generator',
-        entry_template: {
-          debit_element_id: 'acct_interest',
-          credit_element_id: 'acct_cash',
-          entry_type: 'closing',
-          memo_template: '',
-          auto_reverse: false,
-          dimension_ids: [],
-          legs: [
-            {
-              element_id: 'acct_note',
-              side: 'debit',
-              amount_source: 'principal',
-            },
-            {
-              element_id: 'acct_interest',
-              side: 'debit',
-              amount_source: 'interest',
-            },
-            {
-              element_id: 'acct_cash',
-              side: 'credit',
-              amount_source: 'payment',
-            },
-          ],
-        },
-        schedule_metadata: {
-          method: 'effective_interest',
-          loan_terms: {
-            principal: 8000000,
-            annual_rate: 0.099,
-            start_date: '2026-08-05',
-            day_count: 'actual/360',
-            payment_frequency: 'monthly',
-            first_payment_date: null,
-            payment_amount: null,
-            interest_only: true,
-            maturity_date: null,
-            capitalize_interest: false,
-            note_element_id: 'acct_note',
-            current_portion_element_id: null,
+  const loanEditing = () => ({
+    structureId: 'struct_l',
+    name: 'Line of credit',
+    mechanics: {
+      kind: 'closing_entry_generator',
+      entry_template: {
+        debit_element_id: 'acct_interest',
+        credit_element_id: 'acct_cash',
+        entry_type: 'closing',
+        memo_template: '',
+        auto_reverse: false,
+        dimension_ids: [],
+        legs: [
+          {
+            element_id: 'acct_note',
+            side: 'debit',
+            amount_source: 'principal',
           },
-          original_amount: 0,
-          residual_value: 0,
-          useful_life_months: 0,
-          asset_element_id: null,
-          booked_on: null,
-          periodic_amounts: null,
-        },
-        periods_with_entries: 0,
-        period_start: '2026-08-01',
-        period_end: '2027-07-31',
-        monthly_amount: 0,
-        end_date: null,
-        posted_periods: [],
-        edit_warning: null,
+          {
+            element_id: 'acct_interest',
+            side: 'debit',
+            amount_source: 'interest',
+          },
+          {
+            element_id: 'acct_cash',
+            side: 'credit',
+            amount_source: 'payment',
+          },
+        ],
       },
-    })
+      schedule_metadata: {
+        method: 'effective_interest',
+        loan_terms: {
+          principal: 8000000,
+          annual_rate: 0.099,
+          start_date: '2026-08-05',
+          day_count: 'actual/360',
+          payment_frequency: 'monthly',
+          first_payment_date: null,
+          payment_amount: null,
+          interest_only: true,
+          maturity_date: null,
+          capitalize_interest: false,
+          note_element_id: 'acct_note',
+          current_portion_element_id: null,
+        },
+        original_amount: 0,
+        residual_value: 0,
+        useful_life_months: 0,
+        asset_element_id: null,
+        booked_on: null,
+        periodic_amounts: null,
+      },
+      periods_with_entries: 0,
+      period_start: '2026-08-01',
+      period_end: '2027-07-31',
+      monthly_amount: 0,
+      end_date: null,
+      posted_periods: [],
+      edit_warning: null,
+    },
+  })
+
+  it('loads a loan back with its terms and settlement', async () => {
+    renderModal(vi.fn(), vi.fn(), null, loanEditing())
     await waitForAccounts()
     expect(screen.getByLabelText(/^method$/i)).toHaveValue('effective_interest')
     expect(screen.getByLabelText(/principal drawn/i)).toHaveValue(80000)
@@ -817,6 +819,26 @@ describe('ScheduleModal — edit', () => {
       'acct_cash'
     )
     expect(saveButton()).not.toBeDisabled()
+  })
+
+  it('sends back hand-set loan legs, naming every account they post to', async () => {
+    const editing = loanEditing()
+    const legs = [
+      { element_id: 'acct_interest', side: 'debit', amount_source: 'interest' },
+      { element_id: 'acct_accrued', side: 'credit', amount_source: 'interest' },
+      { element_id: 'acct_note', side: 'debit', amount_source: 'principal' },
+      { element_id: 'acct_cash', side: 'credit', amount_source: 'principal' },
+    ]
+    editing.mechanics.entry_template.legs = legs
+    renderModal(vi.fn(), vi.fn(), null, editing)
+    await waitForAccounts()
+    fireEvent.click(previewButton())
+    await waitFor(() => expect(mockPreviewSchedule).toHaveBeenCalledTimes(1))
+    const sent = mockPreviewSchedule.mock.calls[0][1]
+    expect(sent.entry_template.legs).toEqual(legs)
+    expect(sent.element_ids).toEqual(
+      expect.arrayContaining(legs.map((leg) => leg.element_id))
+    )
   })
 
   it('sends back what the form does not show: auto-reversal and members', async () => {

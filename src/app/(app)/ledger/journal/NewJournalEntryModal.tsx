@@ -198,6 +198,11 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
   // The rows a line may be tagged with, from the entity's own statement.
   const { flows, flowsFailed } = useFlowCandidates(graphId, entityId, open)
 
+  // The key of the last create that did not come back as a success. The same
+  // entry sent again carries it, so one that was written but whose answer was
+  // lost is not booked twice; a changed entry gets a key of its own.
+  const unansweredRef = useRef<{ body: string; key: string } | null>(null)
+
   useEffect(() => {
     setDraftRetracted(false)
     const eventId = open ? draft?.triggeredByEventId : null
@@ -264,6 +269,8 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
   // Reset state every time the modal opens, from the draft when editing.
   useEffect(() => {
     if (!open) return
+    // The same lines typed into a form opened again are a new entry.
+    unansweredRef.current = null
     setSubmitError(null)
     setStatus('draft')
     setAdjustmentKind('manual')
@@ -344,11 +351,6 @@ export const NewJournalEntryModal: FC<NewJournalEntryModalProps> = ({
     linesValid &&
     diff === 0 &&
     (!tagsEntry || adjustmentKind === 'manual' || !!adjustsEntityId)
-
-  // The key of the last create that did not come back as a success. The same
-  // entry sent again carries it, so one that was written but whose answer was
-  // lost is not booked twice; a changed entry gets a key of its own.
-  const unansweredRef = useRef<{ body: string; key: string } | null>(null)
 
   const handleSubmit = useCallback(async () => {
     if (!canSubmit) return

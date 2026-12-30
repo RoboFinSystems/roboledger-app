@@ -213,6 +213,42 @@ describe('PeriodClosePanel — close success', () => {
     expect(mockCreateClosingEntry).toHaveBeenCalledTimes(1)
   })
 
+  it('reloads the month on screen when a draft lands after a move', async () => {
+    mockGetPeriodCloseStatus.mockResolvedValue({
+      schedules: [
+        {
+          structureId: 'struct_dep',
+          structureName: 'Depreciation',
+          amount: 100,
+          status: 'pending',
+        },
+      ],
+      totalDraft: 0,
+      totalPosted: 0,
+    })
+    let land = (_: unknown) => {}
+    mockCreateClosingEntry.mockReturnValue(
+      new Promise((resolve) => {
+        land = resolve
+      })
+    )
+    render(<PeriodClosePanel graphId="kg1" />)
+    fireEvent.click(await screen.findByText('Draft entry'))
+    fireEvent.change(screen.getAllByRole('combobox')[0], {
+      target: { value: '2026-06' },
+    })
+    await waitFor(() =>
+      expect(mockListPeriodDrafts.mock.lastCall?.[1]).toBe('2026-06')
+    )
+    const before = mockListPeriodDrafts.mock.calls.length
+    await act(async () => land({ id: 'evt_1' }))
+    await waitFor(() =>
+      expect(mockListPeriodDrafts.mock.calls.length).toBe(before + 1)
+    )
+    expect(mockListPeriodDrafts.mock.lastCall?.[1]).toBe('2026-06')
+    expect(mockGetPeriodCloseStatus.mock.lastCall?.[1]).toBe('2026-06-01')
+  })
+
   it('describes the close without naming a field', async () => {
     render(<PeriodClosePanel graphId="kg1" />)
     await screen.findByText('Close Period')

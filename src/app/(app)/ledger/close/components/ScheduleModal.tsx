@@ -468,7 +468,14 @@ export const ScheduleModal: FC<ScheduleModalProps> = ({
       loaded.loan.settlement === loan.settlement
     return {
       name: name.trim(),
-      element_ids: elementIds,
+      element_ids: Array.from(
+        new Set([
+          ...elementIds,
+          ...(isLoan && keepsLegs
+            ? (storedLegs ?? []).map((leg) => leg.element_id)
+            : []),
+        ])
+      ),
       period_start: periodStart,
       period_end: periodEnd,
       ...(isStraight ? { monthly_amount: monthlyCents } : {}),
