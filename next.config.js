@@ -67,6 +67,9 @@ const nextConfig = {
   // explicitly so the CSRF origin check passes. www redirects to the apex, so
   // only the apex (plus this build's own app host) is listed.
   experimental: {
+    // The body kept for `proxy.ts` on a page request: the same limit Next puts
+    // on a server action, so none is cut short.
+    proxyClientMaxBodySize: '1mb',
     serverActions: {
       allowedOrigins: serverActionOrigins(),
     },
