@@ -81,3 +81,52 @@ describe('proxy CSP (as the deployed server receives the request)', () => {
     }
   )
 })
+
+describe.each(['production', 'development'])('the %s policy', (env) => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  const directives = (): Record<string, string[]> => {
+    vi.stubEnv('NODE_ENV', env)
+    const csp =
+      proxy(new NextRequest('https://app.example.test/home')).headers.get(
+        'content-security-policy'
+      ) ?? ''
+    return Object.fromEntries(
+      csp.split(';').map((directive) => {
+        const [name, ...sources] = directive.trim().split(/\s+/)
+        return [name, sources]
+      })
+    )
+  }
+
+  it('loads images only from our own hosts', () => {
+    expect(directives()['img-src']).toEqual([
+      "'self'",
+      'data:',
+      'blob:',
+      'https://assets.robosystems.ai',
+    ])
+  })
+
+  it('names no host that nothing in the app uses', () => {
+    const policy = JSON.stringify(directives())
+    expect(policy).not.toMatch(
+      /google|gstatic|unsplash|github(usercontent)?\.com/
+    )
+  })
+
+  it('keeps the hosts the app does use', () => {
+    const policy = directives()
+    expect(policy['script-src']).toContain('https://challenges.cloudflare.com')
+    expect(policy['script-src']).toContain(
+      'https://static.cloudflareinsights.com'
+    )
+    expect(policy['connect-src']).toContain('https://cloudflareinsights.com')
+    expect(policy['frame-src']).toContain('https://challenges.cloudflare.com')
+    expect(policy['frame-src']).toContain('https://www.youtube.com')
+    expect(policy['media-src']).toContain('https://assets.robosystems.ai')
+    expect(policy['script-src']).toContain('https://cdn.plaid.com')
+    expect(policy['frame-src']).toContain('https://cdn.plaid.com')
+    expect(policy['connect-src']).toContain('https://production.plaid.com')
+  })
+})
