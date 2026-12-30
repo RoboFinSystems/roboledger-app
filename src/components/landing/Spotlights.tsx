@@ -29,7 +29,7 @@ const spotlights: Spotlight[] = [
     bullets: [
       "Drill from a statement, the trial balance or the journal into an account's register",
       'Income statement columns by department, class, location or project, and CSV on every statement',
-      'Reports as a holon (RDF), a DataBook, Tavi JSON or XBRL 2.1, shared with your board, lenders and investors through publish lists',
+      "Download a report as Excel, a DataBook, a holon (RDF), Tavi JSON or XBRL 2.1 and send it to anyone, or share it straight into an investor's own graph",
     ],
     caption: 'Ledger › Statements',
     demo: 'statements',
@@ -41,7 +41,7 @@ const spotlights: Spotlight[] = [
     label: 'Event-driven ledger',
     title: 'An inbox for your books',
     description:
-      'Every QuickBooks transaction and bank line lands as a typed business event: captured, classified, then committed. Bank lines arrive with a suggested account and where it came from; you set the rules, and nothing posts without a decision.',
+      'Every QuickBooks transaction and bank line is kept as a typed business event. QuickBooks transactions are already booked there, so they post on sync. Bank lines wait here with a suggested account and where it came from; you set the rules, and the close posts what has been sorted.',
     bullets: [
       "Suggestions from an open bill or invoice, the counterparty's learned default or the bank's category, each labelled, and the learned ones approved in bulk",
       'Posting Rules: a rule your AI proposes books nothing until a person approves it',
@@ -57,7 +57,7 @@ const spotlights: Spotlight[] = [
     label: 'Groups & consolidation',
     title: "Consolidated statements, drafted from each company's books",
     description:
-      "Add each company with the share the parent holds. Every month your AI drafts the consolidating entries from the books: the parent's investment against each subsidiary's capital, what the companies owe and bill each other, and an outside owner's share. A person posts them, and the group's month closes only when it all ties.",
+      "Add each company with the share the parent holds. Every month your AI drafts the consolidating entries from the books: the parent's investment against each subsidiary's capital, what the companies owe and bill each other, and an outside owner's share. A person posts them. The group's close waits on anything the books don't explain, and closing over a difference is a person's decision.",
     bullets: [
       'A worksheet with every company in its own column, then combined, the adjustments and consolidated',
       'Noncontrolling interest, the equity method, and a company bought, partly sold or sold out of the group mid-year',

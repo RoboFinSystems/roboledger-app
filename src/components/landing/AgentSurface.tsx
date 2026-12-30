@@ -79,9 +79,10 @@ export default function AgentSurface() {
             Your agent has the wider surface
           </h2>
           <p className="mx-auto max-w-3xl text-base text-gray-300 sm:text-lg md:text-xl">
-            Every write operation in RoboLedger becomes an MCP tool the day it
-            ships. Screens follow where they earn it, so there are things your
-            AI assistant can do today that don&apos;t have a button yet.
+            Most of what RoboLedger can write is an MCP tool the day it ships;
+            sharing or filing a report stays with a person, in the app. Screens
+            follow where they earn it, so there are things your AI assistant can
+            do today that don&apos;t have a button yet.
           </p>
         </div>
 
@@ -90,7 +91,7 @@ export default function AgentSurface() {
             name="multico"
             aspect={1600 / 760}
             phoneAspect={720 / 940}
-            label="One AI chat with three companies' books connected, reading each and answering which client needs attention this month."
+            label="One AI chat with three companies' books connected, reading each and answering which company needs attention this month."
           />
           <p className="mt-4 text-center text-sm text-gray-400">
             One connector per set of books, side by side in the same chat. A

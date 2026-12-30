@@ -21,7 +21,7 @@ export default function ContrastSection() {
           <p className="mx-auto max-w-3xl text-base text-gray-300 sm:text-lg md:text-xl">
             An export keeps the numbers and loses everything behind them. Read
             the books you already keep into a knowledge graph your AI can query,
-            and the answer is current and you can ask why.
+            and the answer is as current as your last sync, and you can ask why.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export default function ContrastSection() {
                 d="M13 10V3L4 14h7v7l9-11h-7z"
               />
             </svg>
-            Read live from the books, down to the entry behind every number
+            Read from the ledger, down to the entry behind every number
           </div>
         </div>
       </div>

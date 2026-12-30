@@ -39,13 +39,13 @@ const BEATS = [
   },
   {
     k: 'reports',
-    q: 'Send the board this balance sheet.',
+    q: "Build the board's balance sheet.",
     tool: 'create-report',
-    res: 'FY2026 Board Pack · shared to Board',
+    res: 'FY2026 Board Pack · published',
     a: [
-      'Done. The board has a balance sheet that ',
+      'Done. The report ',
       'ties to the ledger',
-      ', with the receivables note attached.',
+      ', with the receivables note attached. Share it from the app when you are ready.',
     ],
   },
   {
@@ -120,7 +120,7 @@ function chartSvg() {
 // The step label sits at the head of each exchange, where the eye already is.
 const STEP = [
   '<i>01</i>Ask why.',
-  '<i>02</i>Share it.',
+  '<i>02</i>Report it.',
   '<i>03</i>Plan from it.',
   '<i>04</i>Compare it.',
   '<i>05</i>Close it. <em class="grad">You approve.</em>',
@@ -496,7 +496,7 @@ function setup(ctx) {
       )
       if (vi === 1) {
         rise($('rnew'), eo(seg(vt, 0.05, 0.4)), 20)
-        swap($('rbadge'), vt, 0.75, 'Draft', 'Shared', [
+        swap($('rbadge'), vt, 0.75, 'Draft', 'Published', [
           'badge b-warn',
           'badge b-good',
         ])
@@ -505,7 +505,7 @@ function setup(ctx) {
           vt,
           0.75,
           'Generated from the ledger · ties to trial balance',
-          'Shared · Board · 3 recipients'
+          'Ready to share'
         )
         $('rnew').style.borderColor = mix(
           '#2a2833',

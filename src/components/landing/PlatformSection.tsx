@@ -111,7 +111,7 @@ const ACCESS: {
   },
   {
     name: 'AI Operators',
-    line: 'Claude behind the AI Console and the background work, paid in credits. MCP and the API use none',
+    line: 'Claude behind the AI Console and the background work, paid in credits. Reading your books over MCP or the API uses none',
   },
   {
     name: 'API',
@@ -120,7 +120,7 @@ const ACCESS: {
   {
     name: 'Report files',
     line: 'Each report downloads as a file you keep and can open without us',
-    formats: ['Holon (RDF)', 'DataBook', 'Tavi JSON', 'XBRL 2.1'],
+    formats: ['Excel', 'DataBook', 'Holon (RDF)', 'Tavi JSON', 'XBRL 2.1'],
     link: {
       label: 'Open one in the xbrlkit viewer',
       href: 'https://xbrlkit.com',
