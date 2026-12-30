@@ -8,6 +8,9 @@ import {
   SearchField,
 } from '@/components/FilterBar'
 import SegmentedControl from '@/components/SegmentedControl'
+import UnreachableAccounts, {
+  unreachableCount,
+} from '@/components/UnreachableAccounts'
 import { useEntityScope } from '@/lib/entity-scope'
 import type { ElementClassification } from '@/lib/ledger'
 import { useLedgerGraph } from '@/lib/useLedgerGraph'
@@ -50,7 +53,11 @@ import {
 } from 'react-icons/hi'
 import { MdOutlineAccountBalanceWallet } from 'react-icons/md'
 
-import { apiErrorMessage } from '@/lib/ledger/errors'
+import {
+  apiErrorMessage,
+  AUTO_MAP_OUTCOME_UNKNOWN,
+  autoMapErrorMessage,
+} from '@/lib/ledger/errors'
 import {
   type ChartAccount,
   type EditableChart,
@@ -737,6 +744,11 @@ const ChartOfAccountsContent: FC = function () {
     return map
   }, [mappingDetail])
 
+  const coverageIsGood =
+    !!mappingCoverage &&
+    mappingCoverage.coveragePercent >= 80 &&
+    unreachableCount(mappingCoverage) === 0
+
   // Refresh mapping detail + coverage
   const refreshMappingData = useCallback(async () => {
     if (!currentGraph || !selectedMappingId) return
@@ -888,8 +900,8 @@ const ChartOfAccountsContent: FC = function () {
       await refreshMappingData()
     } catch (err) {
       if (stale()) return
-      console.error('Auto-map failed:', err)
-      setError('Auto-mapping failed. Please try again.')
+      console.error('Auto-map did not finish:', err)
+      setError(autoMapErrorMessage(err))
     } finally {
       setIsAutoMapping(false)
     }
@@ -997,20 +1009,12 @@ const ChartOfAccountsContent: FC = function () {
                   <div className="w-32">
                     <Progress
                       progress={mappingCoverage.coveragePercent}
-                      color={
-                        mappingCoverage.coveragePercent >= 80
-                          ? 'green'
-                          : 'yellow'
-                      }
+                      color={coverageIsGood ? 'green' : 'yellow'}
                       size="sm"
                     />
                   </div>
                   <Badge
-                    color={
-                      mappingCoverage.coveragePercent >= 80
-                        ? 'success'
-                        : 'warning'
-                    }
+                    color={coverageIsGood ? 'success' : 'warning'}
                     size="sm"
                   >
                     {mappingCoverage.mappedCount}/
@@ -1047,6 +1051,9 @@ const ChartOfAccountsContent: FC = function () {
               </Button>
             </div>
           </div>
+          {mappingCoverage && (
+            <UnreachableAccounts coverage={mappingCoverage} />
+          )}
         </Card>
       )}
 
@@ -1106,7 +1113,13 @@ const ChartOfAccountsContent: FC = function () {
 
       {error && (
         <Card>
-          <div className="flex items-center gap-2 text-red-500">
+          <div
+            className={`flex items-center gap-2 ${
+              error === AUTO_MAP_OUTCOME_UNKNOWN
+                ? 'text-yellow-700 dark:text-yellow-400'
+                : 'text-red-500'
+            }`}
+          >
             <HiExclamationCircle className="h-5 w-5" />
             <span>{error}</span>
           </div>

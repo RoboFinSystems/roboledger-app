@@ -349,3 +349,21 @@ export const apiErrorMessage = (err: unknown, fallback: string): string => {
   }
   return fallback
 }
+
+/**
+ * Whether the client gave up on an operation without learning how it ended; it
+ * may still be running. Matched by name: a client that predates the class does
+ * not export it.
+ */
+export const isOutcomeUnknown = (err: unknown): boolean =>
+  err instanceof Error && err.name === 'OperationOutcomeUnknownError'
+
+/** Not a failure: a page shows it as a warning. */
+export const AUTO_MAP_OUTCOME_UNKNOWN =
+  'We lost contact with auto-mapping, and it may still be running. Reload this page in a few minutes to see the new mappings before running it again.'
+
+/** Copy for an auto-mapping run that threw rather than reporting an outcome. */
+export const autoMapErrorMessage = (err: unknown): string =>
+  isOutcomeUnknown(err)
+    ? AUTO_MAP_OUTCOME_UNKNOWN
+    : 'Auto-mapping failed. Please try again.'

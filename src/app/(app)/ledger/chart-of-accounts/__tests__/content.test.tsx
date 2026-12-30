@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mockGetAccountTree = vi.fn()
 const mockListMappings = vi.fn()
 const mockGetMapping = vi.fn()
+const mockGetMappingCoverage = vi.fn()
+const mockAutoMapElements = vi.fn()
+const mockMonitorOperation = vi.fn()
 const mockGetMappingCandidates = vi.fn()
 const mockCreateMappingAssociation = vi.fn()
 const mockDeleteMappingAssociation = vi.fn()
@@ -18,7 +21,7 @@ vi.mock('@robosystems/core', () => ({
       getAccountTree: (...args: any[]) => mockGetAccountTree(...args),
       listMappings: (...args: any[]) => mockListMappings(...args),
       getMapping: (...args: any[]) => mockGetMapping(...args),
-      getMappingCoverage: vi.fn(async () => null),
+      getMappingCoverage: (...args: any[]) => mockGetMappingCoverage(...args),
       getMappingCandidates: (...args: any[]) =>
         mockGetMappingCandidates(...args),
       createMappingAssociation: (...args: any[]) =>
@@ -32,6 +35,10 @@ vi.mock('@robosystems/core', () => ({
       listElements: (...args: any[]) => mockListElements(...args),
       updateTaxonomyBlock: (...args: any[]) => mockUpdateTaxonomyBlock(...args),
       getFiscalCalendar: vi.fn(async () => ({ closedThrough: null })),
+      autoMapElements: (...args: any[]) => mockAutoMapElements(...args),
+    },
+    operations: {
+      monitorOperation: (...args: any[]) => mockMonitorOperation(...args),
     },
   },
   PageLayout: ({ children }: any) => <div>{children}</div>,
@@ -69,6 +76,7 @@ import ChartOfAccountsContent, { describeReclassification } from '../content'
 describe('ChartOfAccountsContent', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockGetMappingCoverage.mockResolvedValue(null)
     mockGetAccountTree.mockResolvedValue({ roots: [] })
     mockListMappings.mockResolvedValue([])
     mockListTaxonomies.mockResolvedValue([])
@@ -111,6 +119,74 @@ describe('ChartOfAccountsContent', () => {
   )
 })
 
+describe('mapping coverage', () => {
+  const coverage = {
+    coveragePercent: 100,
+    mappedCount: 10,
+    totalCoaElements: 10,
+    unmappedCount: 0,
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockScope.mockReturnValue({ entityId: null, parent: { id: 'ent_parent' } })
+    mockGetAccountTree.mockResolvedValue({ roots: [] })
+    mockListTaxonomies.mockResolvedValue([])
+    mockListMappings.mockResolvedValue([{ id: 'map_1', name: 'Book mapping' }])
+    mockGetMapping.mockResolvedValue({ associations: [] })
+    mockGetMappingCandidates.mockResolvedValue([])
+  })
+
+  it('names the mapped accounts that reach no statement', async () => {
+    mockGetMappingCoverage.mockResolvedValue({
+      ...coverage,
+      unreachableCount: 1,
+      unreachable: [
+        {
+          coaElementId: 'el_1',
+          coaCode: '6100',
+          coaName: 'Software',
+          targetName: 'Software Expense',
+        },
+      ],
+    })
+    render(<ChartOfAccountsContent />)
+
+    expect(
+      await screen.findByText('6100 Software → Software Expense')
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['OperationOutcomeUnknownError', /may still be running/, /failed/],
+    ['Error', /Auto-mapping failed/, /may still be running/],
+  ])('an auto-map that ends in %s', async (name, shown, absent) => {
+    mockGetMappingCoverage.mockResolvedValue(coverage)
+    mockAutoMapElements.mockResolvedValue({
+      operationId: 'op_1',
+      status: 'pending',
+    })
+    mockMonitorOperation.mockRejectedValue(
+      Object.assign(new Error('Operation stream failed'), { name })
+    )
+    render(<ChartOfAccountsContent />)
+    // The first load clears any error, so it has to be over before the click.
+    await screen.findByText(/10\/\s*10/)
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-Map' }))
+
+    expect(await screen.findByText(shown)).toBeInTheDocument()
+    expect(screen.queryByText(absent)).not.toBeInTheDocument()
+  })
+
+  it('shows coverage alone when the unreachable fields are absent', async () => {
+    mockGetMappingCoverage.mockResolvedValue(coverage)
+    render(<ChartOfAccountsContent />)
+
+    expect(await screen.findByText(/10\/\s*10/)).toBeInTheDocument()
+    expect(screen.queryByText(/no statement/)).not.toBeInTheDocument()
+  })
+})
+
 describe('remapping a mapped account', () => {
   const card = {
     id: 'el_card',
@@ -126,6 +202,7 @@ describe('remapping a mapped account', () => {
     vi.clearAllMocks()
     mockScope.mockReturnValue({ entityId: null, parent: { id: 'ent_parent' } })
     mockListTaxonomies.mockResolvedValue([])
+    mockGetMappingCoverage.mockResolvedValue(null)
     mockGetAccountTree.mockResolvedValue({ roots: [card] })
     mockListMappings.mockResolvedValue([{ id: 'map_1', name: 'Book mapping' }])
     mockGetMapping.mockResolvedValue({

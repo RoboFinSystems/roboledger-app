@@ -5,6 +5,7 @@ const mockListMappings = vi.fn()
 const mockGetMappingCoverage = vi.fn()
 const mockAutoMapElements = vi.fn()
 const mockCreateReport = vi.fn()
+const mockMonitorOperation = vi.fn()
 const mockPush = vi.fn()
 
 vi.mock('@robosystems/core', () => ({
@@ -17,7 +18,9 @@ vi.mock('@robosystems/core', () => ({
     reports: {
       createReport: (...args: any[]) => mockCreateReport(...args),
     },
-    operations: { monitorOperation: vi.fn() },
+    operations: {
+      monitorOperation: (...args: any[]) => mockMonitorOperation(...args),
+    },
   },
   PageLayout: ({ children }: any) => <div>{children}</div>,
   PageHeader: ({ title }: any) => <h1>{title}</h1>,
@@ -26,7 +29,9 @@ vi.mock('@robosystems/core', () => ({
 
 vi.mock('@robosystems/core/ui', () => ({
   Alert: ({ children }: any) => <div role="alert">{children}</div>,
-  Badge: ({ children }: any) => <span>{children}</span>,
+  Badge: ({ children, color }: any) => (
+    <span data-color={color}>{children}</span>
+  ),
   Button: ({ children, onClick, disabled }: any) => (
     <button onClick={onClick} disabled={disabled}>
       {children}
@@ -129,6 +134,67 @@ describe('Report builder', () => {
     expect(
       screen.getByRole('button', { name: /Auto-Map with AI/ })
     ).not.toBeDisabled()
+  })
+
+  it('shows full coverage in green when the unreachable fields are absent', async () => {
+    render(<ReportBuilderContent />)
+
+    expect(await screen.findByText('100%')).toHaveAttribute(
+      'data-color',
+      'success'
+    )
+    expect(screen.queryByText(/no statement/)).not.toBeInTheDocument()
+  })
+
+  it('names the mapped accounts that reach no statement beside the percentage', async () => {
+    mockGetMappingCoverage.mockResolvedValue({
+      coveragePercent: 100,
+      mappedCount: 10,
+      totalCoaElements: 10,
+      unmappedCount: 0,
+      unreachableCount: 1,
+      unreachable: [
+        {
+          coaElementId: 'el_1',
+          coaCode: '6100',
+          coaName: 'Software',
+          targetName: 'Software Expense',
+        },
+      ],
+    })
+    render(<ReportBuilderContent />)
+
+    expect(
+      await screen.findByText('6100 Software → Software Expense')
+    ).toBeInTheDocument()
+    expect(screen.getByText('100%')).toHaveAttribute('data-color', 'warning')
+  })
+
+  it.each([
+    ['OperationOutcomeUnknownError', /may still be running/, /failed|Error:/],
+    ['Error', /Auto-mapping failed/, /may still be running/],
+  ])('an auto-map that ends in %s', async (name, shown, absent) => {
+    mockGetMappingCoverage.mockResolvedValue({
+      coveragePercent: 80,
+      mappedCount: 8,
+      totalCoaElements: 10,
+      unmappedCount: 2,
+    })
+    mockAutoMapElements.mockResolvedValue({
+      operationId: 'op_1',
+      status: 'pending',
+    })
+    mockMonitorOperation.mockRejectedValue(
+      Object.assign(new Error('Operation stream failed'), { name })
+    )
+    render(<ReportBuilderContent />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Auto-Map with AI/ })
+    )
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(shown)
+    expect(alert).not.toHaveTextContent(absent)
   })
 
   it('names the parent when the parent is in scope', async () => {

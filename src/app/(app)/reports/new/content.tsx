@@ -1,7 +1,14 @@
 'use client'
 
 import SegmentedControl from '@/components/SegmentedControl'
+import UnreachableAccounts, {
+  unreachableCount,
+} from '@/components/UnreachableAccounts'
 import { useEntityScope } from '@/lib/entity-scope'
+import {
+  AUTO_MAP_OUTCOME_UNKNOWN,
+  autoMapErrorMessage,
+} from '@/lib/ledger/errors'
 import { possessive } from '@/lib/ledger/formatters'
 import { useLedgerGraph } from '@/lib/useLedgerGraph'
 import type {
@@ -209,6 +216,11 @@ const ReportBuilderContent: FC = function () {
     }
   }, [currentGraph, mappingEntityId])
 
+  const coverageIsGood =
+    !!coverage &&
+    coverage.coveragePercent >= 80 &&
+    unreachableCount(coverage) === 0
+
   // Load coverage when mapping selected
   useEffect(() => {
     let cancelled = false
@@ -264,8 +276,8 @@ const ReportBuilderContent: FC = function () {
       setCoverage(refreshed)
     } catch (err) {
       if (stale()) return
-      console.error('Auto-map failed:', err)
-      setError('Auto-mapping failed. Please try again.')
+      console.error('Auto-map did not finish:', err)
+      setError(autoMapErrorMessage(err))
     } finally {
       setIsAutoMapping(false)
     }
@@ -345,9 +357,14 @@ const ReportBuilderContent: FC = function () {
       />
 
       {error && (
-        <Alert color="failure">
+        <Alert
+          color={error === AUTO_MAP_OUTCOME_UNKNOWN ? 'warning' : 'failure'}
+        >
           <HiExclamationCircle className="h-4 w-4" />
-          <span className="font-medium">Error:</span> {error}
+          {error !== AUTO_MAP_OUTCOME_UNKNOWN && (
+            <span className="font-medium">Error:</span>
+          )}{' '}
+          {error}
         </Alert>
       )}
 
@@ -418,9 +435,7 @@ const ReportBuilderContent: FC = function () {
                   </span>
                   <div className="flex items-center gap-2">
                     <Badge
-                      color={
-                        coverage.coveragePercent >= 80 ? 'success' : 'warning'
-                      }
+                      color={coverageIsGood ? 'success' : 'warning'}
                       size="sm"
                     >
                       {coverage.coveragePercent.toFixed(0)}%
@@ -433,9 +448,11 @@ const ReportBuilderContent: FC = function () {
                 </div>
                 <Progress
                   progress={coverage.coveragePercent}
-                  color={coverage.coveragePercent >= 80 ? 'green' : 'yellow'}
+                  color={coverageIsGood ? 'green' : 'yellow'}
                   size="sm"
                 />
+
+                <UnreachableAccounts coverage={coverage} className="mt-3" />
 
                 {coverage.unmappedCount > 0 && (
                   <div className="mt-3 flex items-center justify-between">
