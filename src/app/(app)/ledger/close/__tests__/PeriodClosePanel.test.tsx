@@ -189,6 +189,30 @@ describe('PeriodClosePanel — close success', () => {
     ])
   })
 
+  it('reads the blockers again once a schedule entry is drafted', async () => {
+    mockGetPeriodCloseStatus.mockResolvedValue({
+      schedules: [
+        {
+          structureId: 'struct_dep',
+          structureName: 'Depreciation',
+          amount: 100,
+          status: 'pending',
+        },
+      ],
+      totalDraft: 0,
+      totalPosted: 0,
+    })
+    mockCreateClosingEntry.mockResolvedValue({ id: 'evt_1' })
+    render(<PeriodClosePanel graphId="kg1" />)
+    const draft = await screen.findByText('Draft entry')
+    const before = mockGetFiscalCalendar.mock.calls.length
+    fireEvent.click(draft)
+    await waitFor(() =>
+      expect(mockGetFiscalCalendar.mock.calls.length).toBe(before + 1)
+    )
+    expect(mockCreateClosingEntry).toHaveBeenCalledTimes(1)
+  })
+
   it('describes the close without naming a field', async () => {
     render(<PeriodClosePanel graphId="kg1" />)
     await screen.findByText('Close Period')

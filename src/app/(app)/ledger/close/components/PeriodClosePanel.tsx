@@ -444,6 +444,9 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
           end
         )
         onEntryCreated?.()
+        // The draft settles the month's schedule obligation, which the
+        // calendar counts as a blocker.
+        void refreshCalendar()
         await loadCloseStatus()
         await loadDrafts()
       } catch (err) {
@@ -453,7 +456,14 @@ const PeriodClosePanel: FC<PeriodClosePanelProps> = ({
         setCreatingEntry(null)
       }
     },
-    [graphId, selectedPeriod, onEntryCreated, loadCloseStatus, loadDrafts]
+    [
+      graphId,
+      selectedPeriod,
+      onEntryCreated,
+      refreshCalendar,
+      loadCloseStatus,
+      loadDrafts,
+    ]
   )
 
   const handleConsolidationDrafted = useCallback(() => {
