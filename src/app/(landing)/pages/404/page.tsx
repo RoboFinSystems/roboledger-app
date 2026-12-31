@@ -1,6 +1,6 @@
-import { Button } from '@robosystems/core/ui'
 import { AnimatedLogo } from '@robosystems/core/ui-components/Logo'
-import { HiChevronLeft } from 'react-icons/hi'
+import Link from 'next/link'
+import { HiArrowLeft } from 'react-icons/hi'
 
 export default function NotFoundPage() {
   return (
@@ -16,11 +16,16 @@ export default function NotFoundPage() {
           Oops! Looks like you followed a bad link. If you think this is a
           problem with us, please tell us.
         </p>
-        <Button color="primary" href="/" className="inline-flex p-px">
-          <div className="mr-1 flex items-center gap-x-2">
-            <HiChevronLeft className="text-xl" /> Go back home
-          </div>
-        </Button>
+        <Link
+          href="/"
+          className="group from-primary-500 to-secondary-500 shadow-primary-500/25 hover:shadow-primary-500/40 mt-3 inline-flex items-center gap-2 rounded-lg bg-linear-to-r px-6 py-3 text-base font-medium text-white shadow-2xl transition-all duration-300"
+        >
+          <HiArrowLeft
+            aria-hidden="true"
+            className="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-1"
+          />
+          Go back home
+        </Link>
       </div>
     </div>
   )
