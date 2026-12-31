@@ -50,14 +50,15 @@ export default function Error({
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <button
-            type="button"
+          <Button
+            color="primary"
+            size="lg"
             onClick={reset}
-            className="from-primary-500 to-secondary-500 shadow-primary-500/25 hover:shadow-primary-500/40 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-linear-to-r px-6 text-base font-medium text-white shadow-2xl transition-all duration-300"
+            className="from-primary-500 to-secondary-500 shadow-primary-500/25 hover:shadow-primary-500/40 inline-flex gap-2 bg-linear-to-r px-6 shadow-2xl transition-all duration-300"
           >
             <HiRefresh aria-hidden="true" className="h-5 w-5" />
             Try Again
-          </button>
+          </Button>
           <Button
             color="gray"
             size="lg"
