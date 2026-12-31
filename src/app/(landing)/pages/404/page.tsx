@@ -1,17 +1,12 @@
 import { Button } from '@robosystems/core/ui'
-import Image from 'next/image'
+import { AnimatedLogo } from '@robosystems/core/ui-components/Logo'
 import { HiChevronLeft } from 'react-icons/hi'
 
 export default function NotFoundPage() {
   return (
     <div className="mx-auto flex h-screen flex-col items-center justify-center px-6 xl:px-0">
-      <div className="block md:max-w-lg">
-        <Image
-          alt=""
-          height={600}
-          src="/images/illustrations/404.svg"
-          width={600}
-        />
+      <div aria-hidden="true" className="mb-8">
+        <AnimatedLogo className="h-48 w-48 text-gray-900 sm:h-64 sm:w-64 dark:text-white" />
       </div>
       <div className="text-center xl:max-w-4xl">
         <h1 className="font-heading mb-3 text-2xl leading-tight font-bold text-gray-900 sm:text-4xl lg:text-5xl dark:text-white">
