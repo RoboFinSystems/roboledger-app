@@ -1,9 +1,9 @@
 'use client'
 
 import { Button } from '@robosystems/core/ui'
-import Image from 'next/image'
+import { AnimatedLogo } from '@robosystems/core/ui-components/Logo'
 import { useEffect } from 'react'
-import { HiChevronLeft, HiRefresh } from 'react-icons/hi'
+import { HiArrowLeft, HiRefresh } from 'react-icons/hi'
 
 export default function Error({
   error,
@@ -18,12 +18,10 @@ export default function Error({
 
   return (
     <div className="mx-auto flex h-screen flex-col items-center justify-center px-6 xl:px-0">
-      <div className="block md:max-w-lg">
-        <Image
-          alt=""
-          height={550}
-          src="/images/illustrations/500.svg"
-          width={550}
+      <div aria-hidden="true" className="mb-8">
+        <AnimatedLogo
+          animate="once"
+          className="h-48 w-48 text-gray-900 sm:h-64 sm:w-64 dark:text-white"
         />
       </div>
       <div className="text-center xl:max-w-4xl">
@@ -52,15 +50,25 @@ export default function Error({
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button color="primary" onClick={reset} className="inline-flex p-px">
-            <div className="mr-1 flex items-center gap-x-2">
-              <HiRefresh className="text-xl" /> Try Again
-            </div>
-          </Button>
-          <Button color="gray" href="/" className="inline-flex p-px">
-            <div className="mr-1 flex items-center gap-x-2">
-              <HiChevronLeft className="text-xl" /> Go back home
-            </div>
+          <button
+            type="button"
+            onClick={reset}
+            className="from-primary-500 to-secondary-500 shadow-primary-500/25 hover:shadow-primary-500/40 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-linear-to-r px-6 text-base font-medium text-white shadow-2xl transition-all duration-300"
+          >
+            <HiRefresh aria-hidden="true" className="h-5 w-5" />
+            Try Again
+          </button>
+          <Button
+            color="gray"
+            size="lg"
+            href="/"
+            className="group inline-flex gap-2 px-6"
+          >
+            <HiArrowLeft
+              aria-hidden="true"
+              className="h-5 w-5 transition-transform duration-300 group-hover:-translate-x-1"
+            />
+            Go back home
           </Button>
         </div>
       </div>
