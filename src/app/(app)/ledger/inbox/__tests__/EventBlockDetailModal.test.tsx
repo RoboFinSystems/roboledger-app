@@ -291,6 +291,22 @@ describe('EventBlockDetailModal — bank-feed classification', () => {
     expect(
       await screen.findByText(/Set to Accounts Payable, the account the ticked/)
     ).toBeTruthy()
+
+    // Choosing another account afterwards is the reviewer's to do, and is
+    // not undone; the page says the API will refuse it.
+    fireEvent.change(select, { target: { value: 'elem_office' } })
+    expect(
+      await screen.findByText(/cannot settle it: choose Accounts Payable/)
+    ).toBeTruthy()
+    expect((select as HTMLSelectElement).value).toBe('elem_office')
+    expect(screen.queryByText(/Set to Accounts Payable/)).toBeNull()
+
+    // Ticking again brings the document's account back.
+    fireEvent.click(screen.getByLabelText(/B-7/))
+    fireEvent.click(screen.getByLabelText(/B-7/))
+    expect(
+      await screen.findByText(/Set to Accounts Payable, the account the ticked/)
+    ).toBeTruthy()
     fireEvent.click(screen.getByText('Approve'))
 
     await waitFor(() => expect(mockUpdateEventBlock).toHaveBeenCalled())

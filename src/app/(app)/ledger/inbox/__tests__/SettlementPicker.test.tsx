@@ -130,6 +130,32 @@ describe('SettlementPicker', () => {
     )
   })
 
+  it('reports no account when a ticked bill names none', async () => {
+    mockGetDischargeCandidates.mockResolvedValue({
+      ...candidates(true),
+      candidates: [
+        item('evt_a', 420000, 'B-1'),
+        item('evt_b', 80000, 'B-2', []),
+      ],
+    })
+    const onStandingAccount = vi.fn()
+    render(
+      <SettlementPicker
+        graphId="kg1"
+        eventId="evt_line"
+        onChange={vi.fn()}
+        onStandingAccount={onStandingAccount}
+      />
+    )
+
+    fireEvent.click(await screen.findByLabelText(/B-1/))
+    await waitFor(() => expect(onStandingAccount).toHaveBeenLastCalledWith(AP))
+    fireEvent.click(screen.getByLabelText(/B-2/))
+    await waitFor(() =>
+      expect(onStandingAccount).toHaveBeenLastCalledWith(null)
+    )
+  })
+
   it('reports no account, and says why, when the ticked bills stand on two', async () => {
     mockGetDischargeCandidates.mockResolvedValue({
       ...candidates(true),

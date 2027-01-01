@@ -183,8 +183,8 @@ function obligationDetailFor(
     if (calendar.settlementOffAccountCount === 0) return null
     return (
       <ul className="mt-1 list-disc pl-5 text-xs text-yellow-700 dark:text-yellow-300">
-        {calendar.settlementOffAccountSample.map((payment) => (
-          <li key={payment}>{payment}</li>
+        {calendar.settlementOffAccountSample.map((payment, index) => (
+          <li key={`${index}-${payment}`}>{payment}</li>
         ))}
         {calendar.settlementOffAccountCount >
           calendar.settlementOffAccountSample.length && <li>and others</li>}

@@ -41,7 +41,14 @@ import {
   Select,
 } from '@robosystems/core/ui'
 import Link from 'next/link'
-import { type FC, useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  type FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   HiArrowRight,
   HiCheck,
@@ -314,24 +321,31 @@ const EventBlockDetailModal: FC<Props> = function ({
   // Ticking a bill or invoice moves the line to the account it stands on: a
   // payment settles a document only by posting there, and the server refuses
   // any other account. A split set over MCP is left alone.
+  // The account is read through a ref so the handler keeps one identity: the
+  // picker calls it from an effect, and a handler that changed with the
+  // account would set it back every time the reviewer chose another.
+  const classifiedRef = useRef(classifiedElementId)
+  classifiedRef.current = classifiedElementId
   const handleStandingAccount = useCallback(
     (account: StandingAccount | null) => {
       setStandingAccount(account)
       if (!account || hasSplit) return
-      setClassifiedElementId((current) => {
-        if (current === account.elementId) return current
-        setRememberChoice(null)
-        setSeparateTransaction(false)
-        setPreview(null)
-        return account.elementId
-      })
+      if (classifiedRef.current === account.elementId) return
+      setClassifiedElementId(account.elementId)
+      setRememberChoice(null)
+      setSeparateTransaction(false)
+      setPreview(null)
     },
     [hasSplit]
   )
+  const settlesOnTick = !hasSplit && !!standingAccount && settlement.length > 0
   const setByTick =
-    !!standingAccount &&
-    settlement.length > 0 &&
-    classifiedElementId === standingAccount.elementId
+    settlesOnTick && classifiedElementId === standingAccount.elementId
+  // The reviewer chose another account after ticking: the API will refuse it.
+  const offStandingAccount =
+    settlesOnTick &&
+    !!classifiedElementId &&
+    classifiedElementId !== standingAccount.elementId
 
   // An open-item suggestion names the bill or invoice this line pays. Taking
   // its account settles that item; another account passes it over, unless
@@ -824,6 +838,17 @@ const EventBlockDetailModal: FC<Props> = function ({
                         {settlement.length === 1 ? 'document' : 'documents'}{' '}
                         stand on. A payment settles a bill or an invoice by
                         posting there.
+                      </p>
+                    )}
+                    {offStandingAccount && (
+                      <p className="mt-1 text-xs text-yellow-700 dark:text-yellow-300">
+                        The ticked{' '}
+                        {settlement.length === 1
+                          ? 'document stands'
+                          : 'documents stand'}{' '}
+                        on {standingAccount.name}. A payment posted to another
+                        account cannot settle it: choose {standingAccount.name},
+                        or untick what this line settles.
                       </p>
                     )}
                     {suggestionBasis && (

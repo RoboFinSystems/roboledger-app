@@ -122,7 +122,16 @@ const SettlementPicker: FC<Props> = function ({
         : [],
     [result, allocations]
   )
-  const standingAccount = standing.length === 1 ? standing[0] : null
+  // A document that names no account is unknown, not agreement: with one in
+  // the pick, no single account is reported.
+  const everyOneNamed = useMemo(() => {
+    const applied = new Set(allocations.map((a) => a.obligation_event_id))
+    return (result?.candidates ?? [])
+      .filter((item) => applied.has(item.eventId))
+      .every((item) => (item.accounts ?? []).length > 0)
+  }, [result, allocations])
+  const standingAccount =
+    standing.length === 1 && everyOneNamed ? standing[0] : null
 
   useEffect(() => {
     onStandingAccount?.(standingAccount)
