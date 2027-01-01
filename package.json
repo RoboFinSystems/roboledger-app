@@ -57,7 +57,7 @@
     "postcss-selector-parser": "^6.1.6"
   },
   "devDependencies": {
-    "@next/eslint-plugin-next": "^16.4.2",
+    "@next/eslint-plugin-next": "^16.5.3",
     "@tailwindcss/postcss": "^4.3.2",
     "@tailwindcss/typography": "^0.5",
     "@testing-library/jest-dom": "^8",
@@ -68,7 +68,7 @@
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8",
     "@typescript-eslint/parser": "^8",
-    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10",
@@ -76,8 +76,8 @@
     "eslint-plugin-prettier": "^5",
     "eslint-plugin-react": "^7",
     "eslint-plugin-react-hooks": "^5",
-    "globals": "^17.13.0",
-    "jsdom": "^31.0.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "postcss": "^8",
     "prettier": "^3",
     "prettier-plugin-organize-imports": "^4",
