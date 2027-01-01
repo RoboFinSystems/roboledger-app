@@ -178,6 +178,20 @@ function obligationDetailFor(
     )
   }
 
+  // Each entry names the payment, what it settles and what it posted there.
+  if (code === 'settlements_off_account') {
+    if (calendar.settlementOffAccountCount === 0) return null
+    return (
+      <ul className="mt-1 list-disc pl-5 text-xs text-yellow-700 dark:text-yellow-300">
+        {calendar.settlementOffAccountSample.map((payment, index) => (
+          <li key={`${index}-${payment}`}>{payment}</li>
+        ))}
+        {calendar.settlementOffAccountCount >
+          calendar.settlementOffAccountSample.length && <li>and others</li>}
+      </ul>
+    )
+  }
+
   // Each entry reads "<code> <name>"; the count is the real total.
   if (code === 'unmapped_accounts') {
     if (calendar.unmappedAccountCount === 0) return null

@@ -706,6 +706,29 @@ describe('PeriodClosePanel — close overrides', () => {
     expect(screen.queryByLabelText(/Close without/)).not.toBeInTheDocument()
   })
 
+  it('names the payments that settle off their account, with no way over', async () => {
+    const payment =
+      '2026-04-12: evt_pay settles evt_bill, posts 0.00 to Accounts Payable'
+    mockGetFiscalCalendar.mockResolvedValue({
+      ...CALENDAR,
+      closeableNow: false,
+      blockers: ['settlements_off_account'],
+      settlementOffAccountCount: 7,
+      settlementOffAccountSample: [payment],
+    })
+    render(<PeriodClosePanel graphId="kg1" />)
+
+    expect(await screen.findByText(payment)).toBeInTheDocument()
+    expect(screen.getByText('and others')).toBeInTheDocument()
+    expect(
+      screen.queryByText('settlements_off_account')
+    ).not.toBeInTheDocument()
+
+    const button = (await screen.findByText('Close Period')).closest('button')!
+    expect(button).toBeDisabled()
+    expect(screen.queryByLabelText(/Close without/)).not.toBeInTheDocument()
+  })
+
   it('names the held bank lines and lets the close go over them', async () => {
     mockGetFiscalCalendar.mockResolvedValue({
       ...CALENDAR,
