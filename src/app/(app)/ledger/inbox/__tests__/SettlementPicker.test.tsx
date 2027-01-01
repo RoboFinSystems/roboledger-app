@@ -27,9 +27,21 @@ vi.mock('@robosystems/core/ui', () => ({
   ),
 }))
 
-import SettlementPicker, { allocate } from '../SettlementPicker'
+import SettlementPicker, {
+  allocate,
+  standingAccounts,
+} from '../SettlementPicker'
 
-const item = (eventId: string, openCents: number, documentNumber: string) => ({
+const AP = { elementId: 'elem_ap', code: '2000', name: 'Accounts Payable' }
+const NOTES = { elementId: 'elem_notes', code: '2500', name: 'Notes Payable' }
+
+const item = (
+  eventId: string,
+  openCents: number,
+  documentNumber: string,
+  accounts = [AP]
+) => ({
+  accounts,
   eventId,
   entityId: 'ent_parent',
   agentId: 'agt_acme',
@@ -76,7 +88,75 @@ describe('allocate', () => {
   })
 })
 
+describe('standingAccounts', () => {
+  const items = [
+    item('evt_a', 100, 'B-1'),
+    item('evt_b', 100, 'B-2'),
+    item('evt_c', 100, 'B-3', [NOTES]),
+  ]
+
+  it('names each account once across the picked documents', () => {
+    expect(standingAccounts(items, new Set(['evt_a', 'evt_b']))).toEqual([AP])
+    expect(standingAccounts(items, new Set(['evt_a', 'evt_c']))).toEqual([
+      AP,
+      NOTES,
+    ])
+  })
+
+  it('names none when nothing is picked', () => {
+    expect(standingAccounts(items, new Set())).toEqual([])
+  })
+})
+
 describe('SettlementPicker', () => {
+  it('reports the account a ticked bill stands on, and clears it when unticked', async () => {
+    mockGetDischargeCandidates.mockResolvedValue(candidates(true))
+    const onStandingAccount = vi.fn()
+    render(
+      <SettlementPicker
+        graphId="kg1"
+        eventId="evt_line"
+        onChange={vi.fn()}
+        onStandingAccount={onStandingAccount}
+      />
+    )
+
+    const bill = await screen.findByLabelText(/B-1/)
+    fireEvent.click(bill)
+    await waitFor(() => expect(onStandingAccount).toHaveBeenLastCalledWith(AP))
+    fireEvent.click(bill)
+    await waitFor(() =>
+      expect(onStandingAccount).toHaveBeenLastCalledWith(null)
+    )
+  })
+
+  it('reports no account, and says why, when the ticked bills stand on two', async () => {
+    mockGetDischargeCandidates.mockResolvedValue({
+      ...candidates(true),
+      candidates: [
+        item('evt_a', 420000, 'B-1'),
+        item('evt_b', 80000, 'B-2', [NOTES]),
+      ],
+    })
+    const onStandingAccount = vi.fn()
+    render(
+      <SettlementPicker
+        graphId="kg1"
+        eventId="evt_line"
+        onChange={vi.fn()}
+        onStandingAccount={onStandingAccount}
+      />
+    )
+
+    fireEvent.click(await screen.findByLabelText(/B-1/))
+    fireEvent.click(screen.getByLabelText(/B-2/))
+
+    expect(
+      await screen.findByText(/stand on more than one account/)
+    ).toBeTruthy()
+    expect(onStandingAccount).toHaveBeenLastCalledWith(null)
+  })
+
   it('opens on a line classified to payables and reports the pick', async () => {
     mockGetDischargeCandidates.mockResolvedValue(candidates(true))
     const onChange = vi.fn()

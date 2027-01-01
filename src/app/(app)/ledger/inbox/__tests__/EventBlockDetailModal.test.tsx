@@ -251,6 +251,58 @@ describe('EventBlockDetailModal — bank-feed classification', () => {
     })
   })
 
+  it('ticking a bill moves the line to the account the bill stands on', async () => {
+    mockGetDischargeCandidates.mockResolvedValue({
+      eventId: 'evt_bank',
+      kind: 'payables',
+      amountCents: 4250,
+      classifiedToControl: false,
+      candidates: [
+        {
+          eventId: 'evt_bill',
+          entityId: 'ent_parent',
+          agentId: 'agt_staples',
+          occurredOn: '2026-03-01',
+          documentNumber: 'B-7',
+          description: null,
+          originalCents: 4250,
+          settledCents: 0,
+          openCents: 4250,
+          currency: 'USD',
+          dueDate: '2026-03-31',
+          dueDateBasis: 'stated',
+          daysPastDue: 0,
+          bucket: 'current',
+          accounts: [
+            { elementId: 'elem_ap', code: '2000', name: 'Accounts Payable' },
+          ],
+        },
+      ],
+    })
+    renderModal()
+    const select = await screen.findByLabelText('Post to account')
+    await waitFor(() =>
+      expect((select as HTMLSelectElement).value).toBe('elem_office')
+    )
+    // The line is coded to an expense account; the picker is closed.
+    fireEvent.click(await screen.findByText('Settles a bill?'))
+    fireEvent.click(screen.getByLabelText(/B-7/))
+
+    expect(
+      await screen.findByText(/Set to Accounts Payable, the account the ticked/)
+    ).toBeTruthy()
+    fireEvent.click(screen.getByText('Approve'))
+
+    await waitFor(() => expect(mockUpdateEventBlock).toHaveBeenCalled())
+    expect(mockUpdateEventBlock.mock.calls[0][1]).toMatchObject({
+      transition_to: 'committed',
+      metadata_patch: { classified_element_id: 'elem_ap' },
+      discharge_allocations: [
+        { obligation_event_id: 'evt_bill', amount: 4250 },
+      ],
+    })
+  })
+
   it('offers the chart, excludes the bank leg, and preselects the suggestion', async () => {
     renderModal()
     const select = (await screen.findByLabelText(

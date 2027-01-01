@@ -51,7 +51,10 @@ import {
   HiX,
 } from 'react-icons/hi'
 import EventDocumentSection from './EventDocumentSection'
-import SettlementPicker, { type DischargeAllocation } from './SettlementPicker'
+import SettlementPicker, {
+  type DischargeAllocation,
+  type StandingAccount,
+} from './SettlementPicker'
 
 interface Entry {
   memo?: string
@@ -185,6 +188,9 @@ const EventBlockDetailModal: FC<Props> = function ({
   // The reviewer's word that a line matching an open bill or invoice is a
   // separate transaction; the server refuses another account without it.
   const [separateTransaction, setSeparateTransaction] = useState(false)
+  // The one account the ticked bills or invoices stand on, when there is one.
+  const [standingAccount, setStandingAccount] =
+    useState<StandingAccount | null>(null)
 
   const loadEvent = useCallback(async () => {
     try {
@@ -304,6 +310,28 @@ const EventBlockDetailModal: FC<Props> = function ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graphId, event?.id, offersFlow, entityId])
+
+  // Ticking a bill or invoice moves the line to the account it stands on: a
+  // payment settles a document only by posting there, and the server refuses
+  // any other account. A split set over MCP is left alone.
+  const handleStandingAccount = useCallback(
+    (account: StandingAccount | null) => {
+      setStandingAccount(account)
+      if (!account || hasSplit) return
+      setClassifiedElementId((current) => {
+        if (current === account.elementId) return current
+        setRememberChoice(null)
+        setSeparateTransaction(false)
+        setPreview(null)
+        return account.elementId
+      })
+    },
+    [hasSplit]
+  )
+  const setByTick =
+    !!standingAccount &&
+    settlement.length > 0 &&
+    classifiedElementId === standingAccount.elementId
 
   // An open-item suggestion names the bill or invoice this line pays. Taking
   // its account settles that item; another account passes it over, unless
@@ -790,6 +818,14 @@ const EventBlockDetailModal: FC<Props> = function ({
                             : ' — no matching account on this chart; choose one.')
                         : 'No suggestion for this line; choose the account it posts to.'}
                     </p>
+                    {setByTick && (
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Set to {standingAccount.name}, the account the ticked{' '}
+                        {settlement.length === 1 ? 'document' : 'documents'}{' '}
+                        stand on. A payment settles a bill or an invoice by
+                        posting there.
+                      </p>
+                    )}
                     {suggestionBasis && (
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         {suggestionBasis}
@@ -852,6 +888,7 @@ const EventBlockDetailModal: FC<Props> = function ({
                 eventId={event.id}
                 disabled={actionInFlight !== null}
                 onChange={setSettlement}
+                onStandingAccount={handleStandingAccount}
               />
             )}
 

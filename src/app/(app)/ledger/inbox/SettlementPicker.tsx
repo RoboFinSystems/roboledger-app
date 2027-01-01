@@ -16,12 +16,35 @@ export interface DischargeAllocation {
   amount: number
 }
 
+/** The account a picked document stands on: the line settles it by posting
+ *  there. */
+type Candidate = LedgerDischargeCandidates['candidates'][number]
+export type StandingAccount = Candidate['accounts'][number]
+
 interface Props {
   graphId: string
   eventId: string
   disabled?: boolean
   /** Called with the chosen allocations; empty when nothing is picked. */
   onChange: (allocations: DischargeAllocation[]) => void
+  /** Called with the one account every picked document stands on, or null
+   *  when nothing is picked or they stand on more than one. */
+  onStandingAccount?: (account: StandingAccount | null) => void
+}
+
+/** The accounts the picked documents stand on, each once. */
+export function standingAccounts(
+  candidates: readonly Candidate[],
+  picked: ReadonlySet<string>
+): StandingAccount[] {
+  const byId = new Map<string, StandingAccount>()
+  for (const item of candidates) {
+    if (!picked.has(item.eventId)) continue
+    for (const account of item.accounts ?? []) {
+      byId.set(account.elementId, account)
+    }
+  }
+  return [...byId.values()]
 }
 
 /** Applies the line to the picked documents in the order offered, each up to
@@ -50,6 +73,7 @@ const SettlementPicker: FC<Props> = function ({
   eventId,
   disabled,
   onChange,
+  onStandingAccount,
 }) {
   const [result, setResult] = useState<LedgerDischargeCandidates | null>(null)
   const [open, setOpen] = useState(false)
@@ -85,6 +109,24 @@ const SettlementPicker: FC<Props> = function ({
   useEffect(() => {
     onChange(allocations)
   }, [allocations, onChange])
+
+  // Only documents the line is actually applied to count: one picked after
+  // the line is spent settles nothing.
+  const standing = useMemo(
+    () =>
+      result
+        ? standingAccounts(
+            result.candidates,
+            new Set(allocations.map((a) => a.obligation_event_id))
+          )
+        : [],
+    [result, allocations]
+  )
+  const standingAccount = standing.length === 1 ? standing[0] : null
+
+  useEffect(() => {
+    onStandingAccount?.(standingAccount)
+  }, [standingAccount, onStandingAccount])
 
   if (!result || result.candidates.length === 0) return null
 
@@ -124,6 +166,13 @@ const SettlementPicker: FC<Props> = function ({
             {formatAmount(result.amountCents, 'USD')} is spent. Leave them
             unticked and the {noun} stays open.
           </p>
+          {standing.length > 1 && (
+            <p className="text-xs text-yellow-700 dark:text-yellow-300">
+              The {noun}s ticked stand on more than one account (
+              {standing.map((a) => a.name).join(', ')}). Choose the account this
+              line posts to yourself, or settle them on separate lines.
+            </p>
+          )}
           {result.candidates.map((item) => {
             const id = `settle-${item.eventId}`
             const amount = applied.get(item.eventId)
